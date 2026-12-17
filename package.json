@@ -1,0 +1,16 @@
+{
+  "name": "ctx",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ctx — project memory for codebases: documentation, architecture and evidence-backed decision records that every coding agent can reuse",
+  "type": "module",
+  "bin": {
+    "ctx": "bin/ctx.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}
