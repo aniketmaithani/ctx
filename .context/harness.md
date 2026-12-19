@@ -2,7 +2,7 @@
 title: Harness
 summary: What an agent or developer works with in this repository besides the code: the managed block in AGENTS.md, the /ctx skill that the tool installs, a node:test suite with a fixture repository and a stub agent, and no linter, type checker or CI
 type: topic
-covers: ["skill/**", "test/helpers.mjs", "test/stub-agent.mjs", "package.json"]
+covers: ["skill/**", "test/helpers.mjs", "test/stub-agent.mjs", "package.json", ".github/**"]
 ---
 # Harness
 
@@ -17,7 +17,7 @@ The repository configures almost nothing for agents, and what there is comes fro
 
 ## Test harness
 
-- **Runner**: `node:test` with `node:assert/strict`, started by `npm test` (`package.json:14`). No configuration file, no coverage tooling, no snapshot files.
+- **Runner**: `node:test` with `node:assert/strict`, started by `npm test` (`package.json:20`). No configuration file, no coverage tooling, no snapshot files.
 - **Layout**: seven files, one per area of `src/`: `test/util.test.mjs`, `test/files.test.mjs`, `test/scan.test.mjs`, `test/signals.test.mjs`, `test/kb.test.mjs`, `test/citations.test.mjs`, `test/cli.test.mjs`.
 - **Fixture**: `makeFixture()` returns a copy of a small Express-style repository, built once per process with real git commits at fixed dates (`test/helpers.mjs:95`). It has a fake `.env`, an ADR, a lock file and a dependency that was swapped, so that secrets handling, signals and classification all have something to find. `fillKb()` turns its stubs into written docs with real citations (`test/helpers.mjs:210`).
 - **The CLI as a child process**: `ctx(cwd, args)` runs the entry script with a `PATH` that holds Node and the system tools and nothing else, so an installed `ctx`, `claude` or `codex` cannot leak in (`test/helpers.mjs:67`).
@@ -26,7 +26,7 @@ The repository configures almost nothing for agents, and what there is comes fro
 
 ## Developer tooling
 
-None beyond Node. No linter, formatter, type checker, pre-commit hook, task runner or CI configuration. `.gitignore` lists `node_modules/`, `.DS_Store` and `*.log`.
+Nothing beyond Node and one CI workflow, which runs `npm test` on Ubuntu and macOS with Node 18 to 24 (`.github/workflows/test.yml`). No linter, formatter, type checker, pre-commit hook or task runner. `.gitignore` lists `node_modules/`, `.DS_Store` and `*.log`.
 
 ## What an agent can verify by itself
 

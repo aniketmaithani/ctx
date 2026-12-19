@@ -1,31 +1,31 @@
 {
   "version": 1,
   "tool": "0.1.0",
-  "synced_at": "2026-12-19T23:37:57Z",
-  "commit": "479f79f295c23059378e5758cee9e10740149a82",
+  "synced_at": "2026-12-19T23:57:43Z",
+  "commit": "4e8a172a22564434dc697625316a78e2870d078f",
   "docs": {
     "BRIEF.md": {
-      "digest": "e08cddc48b925119eb42b6523eaaae9e4f540f6e",
-      "files": 53,
-      "text": "8cd26539cefeeb614d2718348b89569d498d1fdd",
+      "digest": "05c0ca713ee7b366c45813ee1a933e30b0281857",
+      "files": 56,
+      "text": "8eb2471813c4cb2a3776ba83b23022eda6063383",
       "whole": true
     },
     "architecture.md": {
-      "digest": "e08cddc48b925119eb42b6523eaaae9e4f540f6e",
-      "files": 53,
+      "digest": "05c0ca713ee7b366c45813ee1a933e30b0281857",
+      "files": 56,
       "text": "6af3e10eee8764abac8740489999ad0c4f4ffd70",
       "whole": true
     },
     "conventions.md": {
-      "digest": "e08cddc48b925119eb42b6523eaaae9e4f540f6e",
-      "files": 53,
-      "text": "b6f32a4c2a1235e7d52ad18860ffc525b1ad46a7",
+      "digest": "05c0ca713ee7b366c45813ee1a933e30b0281857",
+      "files": 56,
+      "text": "2c7329d5e0a44283779dc4f45672983b35127529",
       "whole": true
     },
     "decisions/D-0001-no-runtime-dependencies-and-node-18-as-the-floor.md": {
-      "digest": "6dcdf9268a9857935ebfabdae669063f7e84f1fa",
+      "digest": "477493d029d59cc1a348de178c884f28668b229f",
       "files": 27,
-      "text": "9a1f1fbd7db8b41baea9380797214f3870be2943"
+      "text": "a5805379a40676efe5955a05b3725c1ded8cec0c"
     },
     "decisions/D-0002-the-cli-does-the-deterministic-work-agents-follo.md": {
       "digest": "71125ed6ffafdf5555521861b4627c572a84f8a8",
@@ -78,72 +78,108 @@
       "text": "014c9ac5fd9c438fff6725a42e2a9be34b3738cb"
     },
     "features.md": {
-      "digest": "e08cddc48b925119eb42b6523eaaae9e4f540f6e",
-      "files": 53,
+      "digest": "05c0ca713ee7b366c45813ee1a933e30b0281857",
+      "files": 56,
       "text": "41ebbdba42201b3d5ec178e06f29e18989141f73",
       "whole": true
     },
     "glossary.md": {
-      "digest": "e08cddc48b925119eb42b6523eaaae9e4f540f6e",
-      "files": 53,
+      "digest": "05c0ca713ee7b366c45813ee1a933e30b0281857",
+      "files": 56,
       "text": "ec5d3d59f7337ba5c804b6b9faeb082b7d1da8fe",
       "whole": true
     },
     "harness.md": {
-      "digest": "352848eede79051ff08717f5d9b306cd17591bd7",
-      "files": 4,
-      "text": "9fdd36dcc3734f4ef030b81bd1dd1200bb1db93c"
+      "digest": "050b3cc739936e2cf634e151e8f7e2c3e52cf78e",
+      "files": 5,
+      "text": "024f11304296766e66ad530cbc90ebb21855e16f"
     },
     "journal.md": {
       "text": "3c5a986d3089c467b06f1d70e0ec20034cf0cd0b"
     },
     "modules/_root.md": {
-      "digest": "55d25c2c7791594b551e00df3f3b826e5eb1edf4",
-      "files": 5,
-      "text": "5ab47a0f177b48fa86c7e9b7f8a51f65260fda5a"
+      "digest": "462f91769e450ddf3877ecf63d2df8f5240bcba1",
+      "files": 8,
+      "text": "fab5f007210182462c1241841eea4ce21a68f4e8"
     },
     "modules/playbooks.md": {
       "digest": "9585bb33a15f06bd41b7c145716cb0234b0d7d5d",
       "files": 10,
-      "text": "66d1a68adb94be2abb474b84b503e9db5c18839d"
+      "text": "d61c293e5ceb7e6f95b8ee4f3b60a62fac453b44"
     },
     "modules/src.md": {
       "digest": "34551685b90c5ddbde5f68cd635c7d7e4f6042d2",
       "files": 16,
-      "text": "b30a89dfb2de76fdae23181f7a263732cb7f37fe"
+      "text": "66f1728bd677f18d2dbc1b8480f55a22ee18dcfa"
     },
     "modules/templates.md": {
       "digest": "3dd0925e8479fd6b89c6c19016f05527c41c2b77",
       "files": 13,
-      "text": "ebf298bb263e994bf4d10df5fa6514433b838a4d"
+      "text": "4549beffca59a5326ef459e7f55f504e24b9c780"
     },
     "modules/test.md": {
       "digest": "6be6ffd8a45a58bd4599e874f2dcec1be192d79d",
       "files": 9,
-      "text": "7975331c43579f83e03c54a0904e5bac4d68f75c"
+      "text": "32b36f6683c550c112a311862c29ea86cd1784fb"
     },
     "open-questions.md": {
-      "text": "9b090f8c6a91fa82af1b2c9a3c23e715e1dc304f"
+      "text": "23a1c1a539bf0845d26d4c7184a241cf3fad7bd1"
     },
     "operations.md": {
-      "digest": "91185ce8317c17076c24e71785da7f6ee8ddc329",
-      "files": 3,
-      "text": "4ea3288ed8925ea578e837f58c45fd935dfe5892"
+      "digest": "eebc8325c84b4440b681bfb09a168612cd9ed3d4",
+      "files": 4,
+      "text": "bf6b5cf0c6e0bf5cdf3550074762d40e8bf1f66b"
     },
     "overview.md": {
-      "digest": "e08cddc48b925119eb42b6523eaaae9e4f540f6e",
-      "files": 53,
-      "text": "3562a511e420001fbc403d5cd3d4c6e4920e84a9",
+      "digest": "05c0ca713ee7b366c45813ee1a933e30b0281857",
+      "files": 56,
+      "text": "3b4057a181f0bbaab7cc624f19669154a63b049e",
       "whole": true
     },
     "risks.md": {
-      "digest": "e08cddc48b925119eb42b6523eaaae9e4f540f6e",
-      "files": 53,
-      "text": "6e70dc0e18e20529e43fe234d39de18ed6a54567",
+      "digest": "05c0ca713ee7b366c45813ee1a933e30b0281857",
+      "files": 56,
+      "text": "2f6e35fd4ed1a76a9aec3821fd1dc8b1d5f9fd16",
       "whole": true
     }
   },
   "dirty": {
-    "AGENTS.md": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+    "AGENTS.md": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "README.md": "efcfa780ffeeb2a0f9f0f66ede7708f210a353b8",
+    ".contextignore": "7aefb4260487b45a8546edb42391c92606165066",
+    "examples/express/.context/BRIEF.md": null,
+    "examples/express/.context/INDEX.md": null,
+    "examples/express/.context/anchors.json": null,
+    "examples/express/.context/architecture.md": null,
+    "examples/express/.context/config.json": null,
+    "examples/express/.context/conventions.md": null,
+    "examples/express/.context/decisions/D-0001-delegate-routing-to-the-external-router-package.md": null,
+    "examples/express/.context/decisions/D-0002-no-connect-dependency-middleware-split-into-pack.md": null,
+    "examples/express/.context/decisions/D-0003-mutate-req-and-res-prototypes-per-request-instea.md": null,
+    "examples/express/.context/decisions/D-0004-keep-the-cve-2024-51999-patch-reverted-extended.md": null,
+    "examples/express/.context/decisions/D-0005-support-node-18-and-replace-polyfill-dependencie.md": null,
+    "examples/express/.context/decisions/D-0006-test-with-mocha-and-supertest-6-against-the-publ.md": null,
+    "examples/express/.context/decisions/D-0007-compile-etag-query-parser-and-trust-proxy-settin.md": null,
+    "examples/express/.context/decisions/D-0008-derive-npm-dist-tag-from-package-version-in-the.md": null,
+    "examples/express/.context/decisions/README.md": null,
+    "examples/express/.context/features.md": null,
+    "examples/express/.context/glossary.md": null,
+    "examples/express/.context/harness.md": null,
+    "examples/express/.context/journal.md": null,
+    "examples/express/.context/modules/.github.md": null,
+    "examples/express/.context/modules/_root.md": null,
+    "examples/express/.context/modules/examples.md": null,
+    "examples/express/.context/modules/lib.md": null,
+    "examples/express/.context/modules/test/_rest-01.md": null,
+    "examples/express/.context/modules/test/_rest-02.md": null,
+    "examples/express/.context/modules/test/_rest-03.md": null,
+    "examples/express/.context/modules/test/acceptance.md": null,
+    "examples/express/.context/open-questions.md": null,
+    "examples/express/.context/operations.md": null,
+    "examples/express/.context/overview.md": null,
+    "examples/express/.context/risks.md": null,
+    "examples/express/.context/state.json": null,
+    "examples/express/AGENTS.md": null,
+    "examples/express/README.md": null
   }
 }

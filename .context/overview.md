@@ -9,7 +9,7 @@ type: topic
 
 `ctx` gives a code repository a written memory. Pointed at a repository, it takes stock of the files, the stack, the test and agent setup and the git history, and prepares a folder, `.context/`, for documentation that mostly does not exist yet: what the project does, how it is built, how each area works, and why it was built that way. A coding agent (Claude Code, Codex or another) does the reading and the writing, following instructions that `ctx` prints. From then on every agent session starts from that memory instead of rediscovering the codebase, and `ctx` reports when the code has moved on and the memory has not.
 
-For engineers: a command-line tool in plain Node, ES modules, no dependencies (`package.json:6`, D-0001). Everything it does is deterministic file and git work; it calls no model itself (D-0002). The one place it starts an agent is `ctx analyze`, which runs the Claude Code or Codex CLI as a child process and pipes a rendered playbook into it (`src/analyze.mjs:77`).
+For engineers: a command-line tool in plain Node, ES modules, no dependencies (`package.json:12`, D-0001). Everything it does is deterministic file and git work; it calls no model itself (D-0002). The one place it starts an agent is `ctx analyze`, which runs the Claude Code or Codex CLI as a child process and pipes a rendered playbook into it (`src/analyze.mjs:77`).
 
 ## Who uses it and how
 
@@ -51,7 +51,7 @@ There is no network access, no database and no service.
 
 ## Current state
 
-Version 0.1.0 (`package.json:3`), not released: there is no license file and no CI. The test suite passes on Node 18.12, 20.12, 22.23, 24.21 and 26.1. `ctx analyze` has been run end to end with a real agent once, against a small test repository; this knowledge base is the tool's second real use, on itself. Every record in `decisions/` was decided by the agent that built the tool and is waiting for the maintainer's review.
+Version 0.1.0 (`package.json:3`), not released, MIT-licensed. The test suite passes on Node 18.12, 20.12, 22.23, 24.21 and 26.1 on macOS, and CI runs it on Ubuntu and macOS with Node 18 to 24. `ctx analyze` has been run end to end with a real agent twice: on a small test repository, and on Express, whose unedited result and measured cost are published in `examples/express/`. This knowledge base is the tool's third real use, on itself. Every record in `decisions/` was decided by the agent that built the tool and is waiting for the maintainer's review.
 
 ## History in brief
 

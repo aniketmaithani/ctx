@@ -136,7 +136,7 @@ Called by: `bin/ctx.mjs:9`, the only importer outside the tests, and the test fi
 
 ## Tests
 
-The unit has no test files of its own; everything is in `test/` ([test](test.md)). Run all with `node --test test/*.test.mjs` (`package.json:14`), or one file, for example `node --test test/kb.test.mjs`. The suite was not run while writing this doc: it builds git repositories in temporary directories, and its adapter test makes `makeAdapter` ask whatever `claude` is on PATH for its version.
+The unit has no test files of its own; everything is in `test/` ([test](test.md)). Run all with `node --test test/*.test.mjs` (`package.json:20`), or one file, for example `node --test test/kb.test.mjs`. The suite was not run while writing this doc: it builds git repositories in temporary directories, and its adapter test makes `makeAdapter` ask whatever `claude` is on PATH for its version.
 
 - `test/util.test.mjs`: globs and matchers, the frontmatter parser and writer, `parseArgs`, formatters.
 - `test/files.test.mjs`: classification, the read pass (secrets and binaries stay closed, the walk without git, `.contextignore`), the bridge block and hashing.

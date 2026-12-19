@@ -5,15 +5,15 @@ type: brief
 ---
 # ctx
 
-`ctx` is a command-line tool that gives a code repository a maintained memory in `.context/`: docs, decision records and a brief that every agent session loads. It does the deterministic work (scan, scaffold, check, stamp, track) and prints playbooks; a coding agent does the reading and the writing. Version 0.1.0: new, unreleased, used for real twice. This repository documents itself with it.
+`ctx` is a command-line tool that gives a code repository a maintained memory in `.context/`: docs, decision records and a brief that every agent session loads. It does the deterministic work (scan, scaffold, check, stamp, track) and prints playbooks; a coding agent does the reading and the writing. Version 0.1.0: new, unreleased, used for real three times; a measured run on Express is in `examples/express/`. This repository documents itself with it.
 
 ## Stack
 
 - Node 18 or later, ES modules (`.mjs`), **no dependencies** (D-0001)
-- No build step, no linter, no type checker, no CI
+- No build step, no linter, no type checker; CI runs the tests on Ubuntu and macOS, Node 18 to 24
 - Tests: `node:test`, 105 tests in `test/`, with a fixture git repository and a stub agent
 - Optional at run time: `git` (for history), `claude` or `codex` (for `ctx analyze` only)
-- macOS and Linux; the launchers are `sh` scripts
+- macOS and Linux; the launchers are `sh` scripts. MIT license
 
 ## Commands
 

@@ -8,7 +8,7 @@ coverage: full
 ---
 # playbooks
 
-This unit is the set of instructions ctx hands to coding agents: nine markdown playbooks and one shared partial of ground rules. The CLI keeps the deterministic work and "all the prompts"; an agent does the reading and the reasoning by following a playbook that the CLI prints with this repository's facts filled in (`README.md:175-177`). Nothing here executes, yet these files are the product's method: the skill tells agents that the printed playbook, not its own summary, is the source of truth (`skill/ctx/SKILL.md:11`).
+This unit is the set of instructions ctx hands to coding agents: nine markdown playbooks and one shared partial of ground rules. The CLI keeps the deterministic work and "all the prompts"; an agent does the reading and the reasoning by following a playbook that the CLI prints with this repository's facts filled in (`README.md:197-199`). Nothing here executes, yet these files are the product's method: the skill tells agents that the printed playbook, not its own summary, is the source of truth (`skill/ctx/SKILL.md:11`).
 
 ## Responsibilities and boundaries
 
@@ -66,7 +66,7 @@ All nine include the ground rules (`playbooks/init.md:7`, `playbooks/map.md:7`, 
 ## Dependencies
 
 - **Internal.** `src/playbooks.mjs` is the only reader of this directory (`src/playbooks.mjs:34-35`); it pulls values from the scan, signals, status, citations, knowledge-base and init modules (`src/playbooks.mjs:4-9`). The texts name sections and files defined in unit `templates` and commands defined in `src/cli.mjs`.
-- **External.** None. There is no template library; the project declares no dependencies (`README.md:75`).
+- **External.** None. There is no template library; the project declares no dependencies (`README.md:97`).
 - **Environment.** `CTX_CMD` and `PATH`, read by `ctxCommand()` (`src/playbooks.mjs:26-27`).
 - **On the agent's side.** A shell with the ctx CLI and git. Headless Claude runs may use only `ctx`, a fixed list of read-only git commands, `ls` and `wc`, one simple command per call (`src/analyze.mjs:21-28`). Every git command the build-phase texts name (`playbooks/map.md:33`, `playbooks/decisions.md:37`, `playbooks/decisions.md:60`) is on that list, and none of the build-phase texts asks for a pipe or a chain.
 
@@ -78,7 +78,7 @@ All nine include the ground rules (`playbooks/init.md:7`, `playbooks/map.md:7`, 
 - `{{> rules}}` is matched as an exact string and replaced once (`src/playbooks.mjs:38`). Another spelling, a second use or another partial name is printed literally. There is no escape for a literal double brace, and no conditionals or loops: those two replacements are the whole syntax.
 - The partial is read for every playbook, so deleting or renaming it breaks all nine (`src/playbooks.mjs:35-36`).
 - Three variables carry their own line breaks, so where they sit is load-bearing: `adr_note` between the input list and the next heading (`playbooks/decisions.md:15`, `src/playbooks.mjs:185-187`), `not_read_note` likewise (`playbooks/map.md:15`, `src/playbooks.mjs:95-98`), `oversized_note` at the end of a list item (`playbooks/map.md:12`).
-- Adding a playbook takes the file, a `PLAYBOOKS` entry and a branch in `renderPlaybook`: a registered name with no branch of its own falls through and prints the record playbook (`src/playbooks.mjs:198`). The test table (`test/cli.test.mjs:136-146`) and the lists in `README.md:157-158` and `skill/ctx/SKILL.md:23-27` are maintained by hand.
+- Adding a playbook takes the file, a `PLAYBOOKS` entry and a branch in `renderPlaybook`: a registered name with no branch of its own falls through and prints the record playbook (`src/playbooks.mjs:198`). The test table (`test/cli.test.mjs:136-146`) and the lists in `README.md:179-180` and `skill/ctx/SKILL.md:23-27` are maintained by hand.
 
 **Text that code and tests parse**
 
@@ -110,7 +110,7 @@ All nine include the ground rules (`playbooks/init.md:7`, `playbooks/map.md:7`, 
 
 ## Tests
 
-All in unit `test`; none live here. Run them with `node --test test/cli.test.mjs` (the suite's pattern is in `package.json:14`). They were not run while writing this doc.
+All in unit `test`; none live here. Run them with `node --test test/cli.test.mjs` (the suite's pattern is in `package.json:20`). They were not run while writing this doc.
 
 - `test/cli.test.mjs:132-166` renders all nine against a fixture repository and asserts a zero exit, one expected phrase each, no leftover double-brace token in the output (`test/cli.test.mjs:150`), a command name in each, the "Ground rules" heading in all but init, a decision-flavoured commit in map, the import note in decisions, and three error paths. The secret-file warning is asserted separately, in the init test (`test/cli.test.mjs:73`).
 - `test/cli.test.mjs:168-177` covers how `{{ctx}}` resolves. `test/cli.test.mjs:179-196` covers on-demand scaffolding by init and the stubs refresh adds.
@@ -119,11 +119,11 @@ All in unit `test`; none live here. Run them with `node --test test/cli.test.mjs
 
 ## Decision clues
 
-- **Playbooks stay in the tool and are never copied into the analysed repository** (`src/playbooks.mjs:34`). Stated reason, in a code comment: "so every agent, in every repo, runs the current version" (`src/playbooks.mjs:2`). `README.md:177` adds that running a playbook "is the whole integration", which is why any agent with a shell works. The reason is stated.
-- **A hand-written renderer of a few lines, with one partial and plain variables, instead of a template library** (`src/playbooks.mjs:33-39`). Probably the zero-dependency stance (`README.md:75`); not stated for the renderer itself. Medium.
+- **Playbooks stay in the tool and are never copied into the analysed repository** (`src/playbooks.mjs:34`). Stated reason, in a code comment: "so every agent, in every repo, runs the current version" (`src/playbooks.mjs:2`). `README.md:199` adds that running a playbook "is the whole integration", which is why any agent with a shell works. The reason is stated.
+- **A hand-written renderer of a few lines, with one partial and plain variables, instead of a template library** (`src/playbooks.mjs:33-39`). Probably the zero-dependency stance (`README.md:97`); not stated for the renderer itself. Medium.
 - **Conditional sentences are built in JavaScript and passed in as variables** (`src/playbooks.mjs:170`, `src/playbooks.mjs:186`) rather than written in the markdown. Follows from the previous clue; the cost is instruction prose in two places. Inference.
 - **The ground rules are spliced into every playbook**, including the three that mostly read (`playbooks/feature.md:29`, `playbooks/why.md:5`, `playbooks/record.md:7`), although `playbooks/_rules.md:3` scopes them to what is written into `.context/` and rule 9 talks about stubs and guide comments that why and feature seldom meet. No comment says why the partial is spliced into all of them; the effect is one consistent bar for every write into the knowledge base.
-- **Two orchestrators for the same four phases**: prose for an interactive agent (`playbooks/init.md:13-39`) and code for headless runs (`src/analyze.mjs:277-294`). Both now default to three parallel units (`src/playbooks.mjs:140`, `src/analyze.mjs:180`). `README.md:90-104` presents them as alternatives for the user.
+- **Two orchestrators for the same four phases**: prose for an interactive agent (`playbooks/init.md:13-39`) and code for headless runs (`src/analyze.mjs:277-294`). Both now default to three parallel units (`src/playbooks.mjs:140`, `src/analyze.mjs:180`). `README.md:112-126` presents them as alternatives for the user.
 - **Rule 8 restricts frontmatter to key-value lines and inline arrays** (`playbooks/_rules.md:12`) while the parser also reads block lists, folded scalars and continuation lines (`src/util.mjs:205`, `src/util.mjs:249`). Likely a deliberately conservative instruction; not stated.
 - **synthesize softens rule 1 for topical docs**: a claim may be "traceable to a module doc that cites it" instead of cited directly (`playbooks/synthesize.md:42`), while rule 1, printed above it in the same playbook, asks for a citation on every non-obvious claim (`playbooks/_rules.md:5`). Reads as a deliberate relaxation; not stated.
 - **Refresh splits after-the-fact decisions by who states the reason**: a reason stated by the user or in a citable commit message goes through the record playbook as `accepted`; a reason inferred from the diff becomes an ordinary inferred record (`playbooks/refresh.md:19`). The split is explicit in the text; the code does not enforce it.

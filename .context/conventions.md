@@ -9,7 +9,7 @@ Observed in the code as it stands. One author wrote all of it in a few days, so 
 
 ## Layout and naming
 
-- **One concern per module, one word per file**: `src/scan.mjs`, `src/check.mjs`, `src/sync.mjs`. Always. ES modules with the `.mjs` extension throughout (`package.json:6`).
+- **One concern per module, one word per file**: `src/scan.mjs`, `src/check.mjs`, `src/sync.mjs`. Always. ES modules with the `.mjs` extension throughout (`package.json:12`).
 - **Text for agents is not code.** Instructions live in `playbooks/`, doc skeletons in `templates/`, the skill in `skill/`. `src/` only fills them in (D-0002).
 - **A module opens with a comment that says what it is for and what it is not.** Example: `src/check.mjs:1`. Always.
 - **Function names say their role.** `cmdX` is a command handler in the CLI (`src/cli.mjs:175`). `runX` is a module's main entry and does the work (`src/sync.mjs:144`). `renderX` returns text and has no side effects (`src/status.mjs:169`). `loadX` and `saveX` read and write one JSON file (`src/kb.mjs:179`). Mostly: `computeStatus` and `captureAnchors` are the same idea under other verbs.
@@ -46,7 +46,7 @@ Observed in the code as it stands. One author wrote all of it in a few days, so 
 
 ## Testing
 
-- **Node's built-in runner, no libraries** (`package.json:14`).
+- **Node's built-in runner, no libraries** (`package.json:20`).
 - **A test is named with a sentence that states the behaviour**, and often the reason: `test/citations.test.mjs:163`. Always.
 - **Tests run against a real repository built in a temp directory**: a small Express-style project with eight commits, a fake `.env`, an ADR and a lock file (`test/helpers.mjs:81`), filled with written docs by `fillKb` when a test needs a synced knowledge base.
 - **Two levels**: functions called in-process, and the real CLI started as a child process (`test/helpers.mjs:51`). Behaviour that a user sees is asserted on the printed text.
@@ -59,4 +59,4 @@ One commit per module or doc, with a short message in the imperative that says w
 
 ## Enforced by tooling
 
-Nothing is enforced by a linter, a formatter, a type checker or CI: the repository has none of them. What the tests pin: the help text names a fixed list of options, every playbook renders with no placeholder left over, and `setup` touches only files it marked. Everything else above is habit.
+CI runs the tests on every push (`.github/workflows/test.yml`). Nothing is enforced by a linter, a formatter or a type checker: the repository has none of them. What the tests pin: the help text names a fixed list of options, every playbook renders with no placeholder left over, and `setup` touches only files it marked. Everything else above is habit.

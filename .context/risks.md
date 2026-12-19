@@ -35,15 +35,15 @@ Severity is by likely damage to someone who uses or changes the tool.
 
 ## Testing gaps
 
-- **No test involves a real agent.** The stub agent proves the driver, not the instructions. The playbooks have been followed by a real agent twice: one full `ctx analyze` on an eight-file test repository, and the revision of this repository's five module docs.
+- **No test involves a real agent.** The stub agent proves the driver, not the instructions. The playbooks have been followed by a real agent three times: a full `ctx analyze` on an eight-file test repository, another on Express (`examples/express/`), and the revision of this repository's five module docs.
 - **The Codex path has never been run.** Its command line is asserted in a unit test; no Codex session was ever started by `ctx analyze`.
 - **Not covered**: manifest formats other than npm and pip requirements, dependency history for anything but npm, the `_root-NN` and `_rest-NN` part names, a synced commit that is missing from the clone. `modules/test.md` has the full list.
-- **One platform.** Everything was built and run on macOS. Linux should work and has not been tried; Windows is not supported.
+- **Two platforms, and only the tests on one of them.** Everything was built and run on macOS. On Linux the test suite passes in CI; the tool has not been used there for real. Windows is not supported.
 
 ## Operational risks
 
-- **No mileage.** *High.* New, never released, used for real twice. The cost of a first analysis of a large repository is an estimate: roughly the size of the code in tokens, several times over.
+- **Little mileage.** *High.* New, never released, used for real three times. The cost of a first analysis has been measured once: Express, 216 files, about $3 with Sonnet and Haiku (`examples/express/README.md`). Anything much larger is an extrapolation.
 - **Nobody has reviewed the decisions.** Every record in `decisions/` is `accepted` on the word of the agent that built the tool. They bind later agents all the same.
-- **No CI and no license.** Nothing runs the tests automatically, and without a license nobody else may use the code.
+- **CI runs the tests, nothing more.** No lint, no release automation, and nothing exercises `ctx analyze` with a real agent.
 - **The installation points at one folder.** The launcher and the installed skill hold this checkout's absolute path; moving or deleting the folder breaks `ctx` everywhere until `setup` is run again (`src/setup.mjs:9`).
 - **It depends on the behaviour of other people's CLIs.** The flags passed to `claude` and `codex`, the way Claude Code applies a Read deny rule to Grep and Glob, and its reading of `AGENTS.md` were each checked against one version, Claude Code 2.1.353, and can change.

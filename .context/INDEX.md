@@ -40,4 +40,4 @@ Read `BRIEF.md` first, then open only what the task needs. Before changing code,
 
 ## Open questions
 
-9 open, 8 answered — [open-questions.md](open-questions.md). Answering one usually upgrades an inferred decision to confirmed.
+7 open, 10 answered — [open-questions.md](open-questions.md). Answering one usually upgrades an inferred decision to confirmed.

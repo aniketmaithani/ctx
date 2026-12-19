@@ -115,7 +115,7 @@ No test targets the templates directly and none reads `templates/`; they are exe
 
 Not covered: the content of any template (sections, guide text); the brief's guide against the validator's numbers. `fillKb()` writes whole docs from scratch (`test/helpers.mjs:210-241`), so the tests of written docs never see template text.
 
-Run just these with `node --test test/kb.test.mjs` or `node --test test/cli.test.mjs`; `npm test` runs every file (`package.json:14`). They build fixture repositories in the OS temp directory and need git (`test/helpers.mjs:37-41`). Not run while writing this doc.
+Run just these with `node --test test/kb.test.mjs` or `node --test test/cli.test.mjs`; `npm test` runs every file (`package.json:20`). They build fixture repositories in the OS temp directory and need git (`test/helpers.mjs:37-41`). Not run while writing this doc.
 
 ## Decision clues
 

@@ -9,11 +9,9 @@ type: topic
 
 ## Unanswered
 
-- [ ] **Q-001** (project) Which license applies? There is no license file, and `package.json` has no `license` field (`package.json:4`). — _Why it matters:_ without one, nobody but the author may use or change the tool, and the README tells people to clone it. _Likely knows:_ the maintainer.
 - [ ] **Q-002** (project) Is ctx meant to stay clone-and-`setup`, or to be published to npm, and under which name? The package is private and named `ctx` (`package.json:2`); the implementing agent renamed it from `context` on 2026-12-20 so that the knowledge base is titled after the command. — _Why it matters:_ the launcher and the installed skill hold the checkout's absolute path (`src/setup.mjs:14`). Publishing needs a `files` list, a name that is free on the registry, and a look at everything that is loaded relative to the checkout. _Likely knows:_ the maintainer. _Related:_ D-0001.
 - [ ] **Q-003** (decisions) Do the eleven decision records stand? Each is `accepted` on the word of the agent that built the tool, and says so in its own source note. — _Why it matters:_ accepted records bind every later agent (`src/kb.mjs:26`). For one that is wrong: `ctx decision reject <id> --note "..."`, and say what should replace it. _Likely knows:_ the maintainer. _Related:_ D-0001 to D-0011.
 - [ ] **Q-004** (platform) Is Windows needed? Both launchers are `sh` scripts (`src/setup.mjs:79`, `src/analyze.mjs:144`), and "is `ctx` on `PATH`" looks for a file named exactly `ctx` (`src/playbooks.mjs:27`). — _Why it matters:_ supporting it means a second launcher format and a pass over path handling; the README says macOS and Linux only. _Likely knows:_ the maintainer.
-- [ ] **Q-005** (testing) Should the suite run in CI, and on Linux? It has only ever run on one macOS machine. It needs git and POSIX tools in `/usr/bin` and `/bin` (`test/helpers.mjs:67`). — _Why it matters:_ Linux is claimed as supported and has not been tried. _Likely knows:_ the maintainer.
 - [ ] **Q-006** (analyze) When a headless agent edited files outside `.context/`, should `ctx analyze` fail, or only warn as it does now (`src/analyze.mjs:302`)? — _Why it matters:_ a script that wraps `ctx analyze` cannot tell from the exit code that source files were touched. _Likely knows:_ the maintainer. _Related:_ D-0011.
 - [ ] **Q-007** (analyze) Which is the oldest Claude Code that ctx should support? One flag is passed only from 2.1.259 on (`src/analyze.mjs:56`); where that number came from is not recorded. Claude Code's own reading of `AGENTS.md` is documented from 2.1.277. Everything was run with 2.1.353 only. — _Why it matters:_ on an older version the brief may not be loaded, and nothing `ctx sync` prints says so. _Likely knows:_ the maintainer. _Related:_ D-0009, D-0011.
 - [ ] **Q-008** (files) Should tracked files under `build`, `out` and `target` be read as source? In a git repository they are; without git those directories are never entered (`src/files.mjs:12`, `src/files.mjs:20`). — _Why it matters:_ making the two agree changes which files existing knowledge bases hash, so it needs a decision and not a quiet fix. _Likely knows:_ the maintainer.
@@ -21,7 +19,12 @@ type: topic
 
 ## Answered
 
-Answered by the agent that built the tool, from first-hand knowledge of why it wrote the code that way. None of these answers has been confirmed by the maintainer.
+- [x] **Q-001** (project) Which license applies?
+  Answer (maintainer, 2026-12-20): MIT. See `LICENSE`; `package.json` says so too.
+- [x] **Q-005** (testing) Should the suite run in CI, and on Linux?
+  Answer (maintainer, 2026-12-20): yes. GitHub Actions runs `npm test` on Ubuntu and macOS with Node 18, 20, 22 and 24 (`.github/workflows/test.yml`). The first run passed everywhere.
+
+The answers below come from the agent that built the tool, from first-hand knowledge of why it wrote the code that way. None of them has been confirmed by the maintainer.
 
 - [x] **Q-010** (root) Why is the Node floor 18, and should the entry script refuse to start on anything older?
   Answer (implementing agent, 2026-12-20): the machine it was built on had Node 18.12.1 as its default, and agents call `ctx` under whatever Node a project's shell provides; see D-0001. The entry script now refuses an older Node (`bin/ctx.mjs:4`).
