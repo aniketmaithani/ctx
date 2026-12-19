@@ -2,7 +2,7 @@
   "name": "ctx",
   "version": "0.1.0",
   "private": true,
-  "description": "ctx \u2014 project memory for codebases: documentation, architecture and evidence-backed decision records that every coding agent can reuse",
+  "description": "ctx — project memory for codebases: documentation, architecture and evidence-backed decision records that every coding agent can reuse",
   "license": "MIT",
   "repository": {
     "type": "git",
