@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "tool": "0.1.0",
+  "synced_at": "2026-12-19T23:37:57Z",
+  "commit": "479f79f295c23059378e5758cee9e10740149a82",
+  "docs": {
+    "BRIEF.md": {
+      "digest": "e08cddc48b925119eb42b6523eaaae9e4f540f6e",
+      "files": 53,
+      "text": "8cd26539cefeeb614d2718348b89569d498d1fdd",
+      "whole": true
+    },
+    "architecture.md": {
+      "digest": "e08cddc48b925119eb42b6523eaaae9e4f540f6e",
+      "files": 53,
+      "text": "6af3e10eee8764abac8740489999ad0c4f4ffd70",
+      "whole": true
+    },
+    "conventions.md": {
+      "digest": "e08cddc48b925119eb42b6523eaaae9e4f540f6e",
+      "files": 53,
+      "text": "b6f32a4c2a1235e7d52ad18860ffc525b1ad46a7",
+      "whole": true
+    },
+    "decisions/D-0001-no-runtime-dependencies-and-node-18-as-the-floor.md": {
+      "digest": "6dcdf9268a9857935ebfabdae669063f7e84f1fa",
+      "files": 27,
+      "text": "9a1f1fbd7db8b41baea9380797214f3870be2943"
+    },
+    "decisions/D-0002-the-cli-does-the-deterministic-work-agents-follo.md": {
+      "digest": "71125ed6ffafdf5555521861b4627c572a84f8a8",
+      "files": 13,
+      "text": "471c8a8669566e98b135206b7de9110d665164b9"
+    },
+    "decisions/D-0003-the-knowledge-base-is-markdown-committed-inside.md": {
+      "digest": "175fd800fc1efa152f9cdada8aeec72e983b5ad8",
+      "files": 15,
+      "text": "998ae8645e70c7895b49a5b8d93c0bc3eaaca3de"
+    },
+    "decisions/D-0004-decision-records-say-how-they-are-known-status-c.md": {
+      "digest": "43ead78bd482c1a683be285f5141959ce88b66e2",
+      "files": 5,
+      "text": "704ce806ee017e1636b691226d798b4a6214886d"
+    },
+    "decisions/D-0005-sync-refuses-a-knowledge-base-that-fails-check.md": {
+      "digest": "7d5203b132cf4e97205dfc7c9569df28db06ff5c",
+      "files": 2,
+      "text": "0cdcdd8552a68d8614a7f887021925ddb6e49f8a"
+    },
+    "decisions/D-0006-freshness-is-judged-by-content-digests-of-what-e.md": {
+      "digest": "34783987eb2b96e25b47aeb5a9c483efa53ac3b7",
+      "files": 3,
+      "text": "5613ba5389b256d9125862ce27c8382d285931de"
+    },
+    "decisions/D-0007-citations-are-fingerprinted-moved-ones-are-re-po.md": {
+      "digest": "a0c0c7098acd1dbc4d866d4579c442bdb038a2f1",
+      "files": 4,
+      "text": "e4ae494a01cdff95ecdf80bfe9f0ca35ae2d76c9"
+    },
+    "decisions/D-0008-files-that-look-like-secrets-are-never-read.md": {
+      "digest": "625307562b3107a9b8dc40e47724216d0dac6008",
+      "files": 4,
+      "text": "8e566396b8b5891178a8dbbfdf9ef1a8dfc4a448"
+    },
+    "decisions/D-0009-the-brief-reaches-agents-through-a-managed-block.md": {
+      "digest": "0e05c716cfbf8fdc47069e5d5a578784f47fb830",
+      "files": 2,
+      "text": "daaf886304d9e13b6efadfa102e2ee75d2a4c50f"
+    },
+    "decisions/D-0010-units-partition-the-tree-by-directory-under-a-to.md": {
+      "digest": "090c478b3fa211b3780896e41b7b1734691892aa",
+      "files": 1,
+      "text": "d691c362f7d17642dfba6ce198dadaa6ea666351"
+    },
+    "decisions/D-0011-headless-runs-drive-the-agents-own-cli-under-an.md": {
+      "digest": "ba4a83428a377b910c4a5861f045d2e0ddd2732d",
+      "files": 1,
+      "text": "014c9ac5fd9c438fff6725a42e2a9be34b3738cb"
+    },
+    "features.md": {
+      "digest": "e08cddc48b925119eb42b6523eaaae9e4f540f6e",
+      "files": 53,
+      "text": "41ebbdba42201b3d5ec178e06f29e18989141f73",
+      "whole": true
+    },
+    "glossary.md": {
+      "digest": "e08cddc48b925119eb42b6523eaaae9e4f540f6e",
+      "files": 53,
+      "text": "ec5d3d59f7337ba5c804b6b9faeb082b7d1da8fe",
+      "whole": true
+    },
+    "harness.md": {
+      "digest": "352848eede79051ff08717f5d9b306cd17591bd7",
+      "files": 4,
+      "text": "9fdd36dcc3734f4ef030b81bd1dd1200bb1db93c"
+    },
+    "journal.md": {
+      "text": "3c5a986d3089c467b06f1d70e0ec20034cf0cd0b"
+    },
+    "modules/_root.md": {
+      "digest": "55d25c2c7791594b551e00df3f3b826e5eb1edf4",
+      "files": 5,
+      "text": "5ab47a0f177b48fa86c7e9b7f8a51f65260fda5a"
+    },
+    "modules/playbooks.md": {
+      "digest": "9585bb33a15f06bd41b7c145716cb0234b0d7d5d",
+      "files": 10,
+      "text": "66d1a68adb94be2abb474b84b503e9db5c18839d"
+    },
+    "modules/src.md": {
+      "digest": "34551685b90c5ddbde5f68cd635c7d7e4f6042d2",
+      "files": 16,
+      "text": "b30a89dfb2de76fdae23181f7a263732cb7f37fe"
+    },
+    "modules/templates.md": {
+      "digest": "3dd0925e8479fd6b89c6c19016f05527c41c2b77",
+      "files": 13,
+      "text": "ebf298bb263e994bf4d10df5fa6514433b838a4d"
+    },
+    "modules/test.md": {
+      "digest": "6be6ffd8a45a58bd4599e874f2dcec1be192d79d",
+      "files": 9,
+      "text": "7975331c43579f83e03c54a0904e5bac4d68f75c"
+    },
+    "open-questions.md": {
+      "text": "9b090f8c6a91fa82af1b2c9a3c23e715e1dc304f"
+    },
+    "operations.md": {
+      "digest": "91185ce8317c17076c24e71785da7f6ee8ddc329",
+      "files": 3,
+      "text": "4ea3288ed8925ea578e837f58c45fd935dfe5892"
+    },
+    "overview.md": {
+      "digest": "e08cddc48b925119eb42b6523eaaae9e4f540f6e",
+      "files": 53,
+      "text": "3562a511e420001fbc403d5cd3d4c6e4920e84a9",
+      "whole": true
+    },
+    "risks.md": {
+      "digest": "e08cddc48b925119eb42b6523eaaae9e4f540f6e",
+      "files": 53,
+      "text": "6e70dc0e18e20529e43fe234d39de18ed6a54567",
+      "whole": true
+    }
+  },
+  "dirty": {
+    "AGENTS.md": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+  }
+}
