@@ -1,0 +1,22 @@
+---
+title: Journal
+summary: Append-only log of changes to this knowledge base
+type: topic
+---
+# Journal
+
+Newest entries last. One entry per session that changes the memory: date, who (which agent, or which person), what changed, what is still uncertain.
+
+## 2026-12-20 — initialized
+- `ctx init` scaffolded this knowledge base. Nothing has been analysed yet.
+
+## 2026-12-20 — first full analysis, by the agent that built the tool
+Who: Claude (Fable 5.2, in Claude Code), the same agent that wrote `ctx`, working without review by the maintainer.
+
+- **Module docs** for all five units were written by agents following `ctx playbook map`, revised as the code changed, and corrected by hand after the last round of source changes. Each was vouched for with `ctx relocate --verified` after its changed citations were re-read.
+- **Decision records** D-0001 to D-0011 were written from first-hand knowledge of why the code is the way it is. They are `accepted` on that agent's word alone; see Q-003 in `open-questions.md`.
+- **Topical docs and the brief** were written by hand, each citation resolved from a quoted fragment of the cited line rather than typed as a number.
+- **Open questions** were consolidated afresh: an earlier list of thirty, gathered while the code was still changing, was replaced by nine open and eight answered.
+- **What documenting itself exposed in the tool, all fixed and tested the same day**: a unit that outgrew the budget lost its id and its doc (now a written doc keeps its unit, D-0010); `ctx relocate` was about to move a hand-corrected citation onto the wrong line (now a citation inside an edited sentence is flagged and never renumbered, D-0007); the cached decision clues survived a change of files; `relocate --verified <doc>` rewrote numbers in docs that were not named; an old Node was promised a message it could not print.
+- **One manual repair**: the records of `bin/ctx.mjs` under `modules/_root.md` were deleted from `anchors.json` by hand before relocating, because they predated sentence fingerprints and would have renumbered corrected citations.
+- **Still uncertain**: nobody but the author has read any of this; the Codex and `--agent-cmd` paths of `ctx analyze` have never driven a real agent; everything ran on one macOS machine (`risks.md`).
