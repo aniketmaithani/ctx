@@ -2,7 +2,13 @@
   "name": "ctx",
   "version": "0.1.0",
   "private": true,
-  "description": "ctx — project memory for codebases: documentation, architecture and evidence-backed decision records that every coding agent can reuse",
+  "description": "ctx \u2014 project memory for codebases: documentation, architecture and evidence-backed decision records that every coding agent can reuse",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aniketmaithani/ctx.git"
+  },
+  "homepage": "https://github.com/aniketmaithani/ctx#readme",
   "type": "module",
   "bin": {
     "ctx": "bin/ctx.mjs"
