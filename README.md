@@ -1,5 +1,7 @@
 # ctx — project memory for codebases
 
+[![test](https://github.com/aniketmaithani/ctx/actions/workflows/test.yml/badge.svg)](https://github.com/aniketmaithani/ctx/actions/workflows/test.yml)
+
 Point it at any repository. It works out what the project does, how it is built and **why it is built that way**, and
 keeps that as a maintained knowledge base inside the repo, so that Claude Code, Codex and every other agent start each
 session already knowing the project instead of rediscovering it.
@@ -23,6 +25,26 @@ What you get in `.context/`:
 | `journal.md` | A dated log of what each session changed in the memory. |
 | `INDEX.md`, `decisions/README.md` | Generated maps of all of the above. |
 | `config.json`, `state.json`, `anchors.json` | Settings, and what `ctx sync` recorded: a content digest per doc and a fingerprint per cited line. Commit them with the docs. (`.cache/` beside them is derived data and ignores itself.) |
+
+## How is this different from `/init` or a hand-written `CLAUDE.md`?
+
+`/init` writes one file, once, and nothing tells you when it stops being true. A hand-written `CLAUDE.md` is better,
+until the code moves on without it. `ctx` differs in four ways:
+
+- **It knows when it is stale.** Every claim cites a `file:line`, every cited line is fingerprinted, and `ctx status`
+  names the docs whose code changed. `ctx sync` refuses to mark the memory current until changed citations are re-read.
+- **It records why, not only what.** Decisions are reconstructed from commits, dependency swaps, reverts and comments,
+  each with its evidence and a confidence level, and stay `inferred` until a person confirms them.
+- **It scales past one file.** One always-loaded page (`BRIEF.md`), and behind it a doc per module and per topic that an
+  agent opens only when the task needs it.
+- **It is agent-neutral.** Plain markdown plus a block in `AGENTS.md`: Claude Code, Codex and anything else that reads
+  files can use it, and `ctx` itself never calls a model.
+
+The cost is real but small: a first analysis of Express took 11.5 minutes and about $3. See
+[What it costs](#what-it-costs) and the [unedited output](examples/express/).
+
+`ctx` was built with Claude Code, and documents itself: this repository's own [`.context/`](.context/) was produced with
+it.
 
 ## The "why" problem
 
@@ -182,6 +204,17 @@ Large repositories are partitioned into units sized to be read in one sitting (d
 `unit_tokens` in `.context/config.json`). A `.contextignore` file excludes paths from analysis, with gitignore-style
 patterns: `*`, `**`, `?`, a trailing `/`, a leading `/` to anchor at the root, `!` to re-include.
 
+## What it costs
+
+`ctx` itself never calls a model; the cost is the agent sessions it starts. One measured run, on
+[Express](examples/express/) (216 files, ~182k tokens of source, 6,186 commits), with
+`ctx analyze --model claude-sonnet-5-5 --map-model claude-haiku-5-5`: 11 sessions, 11.5 minutes, about **$2.95** at
+API list prices. The output is in [`examples/express/`](examples/express/), unedited.
+
+Cost grows with the size of the code: mapping reads every file once, and the later steps read the docs. `ctx init`
+prints the size before anything runs, `ctx analyze --dry-run` prints the plan, and `--budget <usd>` caps each session.
+Keeping the memory current afterwards is cheaper: a refresh re-reads only the docs whose code changed.
+
 ## Limits
 
 - macOS and Linux only.
@@ -189,8 +222,8 @@ patterns: `*`, `**`, `?`, a trailing `/`, a leading `/` to anchor at the root, `
   loads it through `CLAUDE.local.md`, other agents have to be pointed at `.context/BRIEF.md` by hand.
 - `ctx setup` records where this folder is. If you move it, run `node bin/ctx.mjs setup` again from the new place.
 - A cited file that is renamed shows up as "file not found" in `ctx check`; renames are not followed.
-- An agent's first pass over a large repository costs real tokens: roughly the size of the code, several times over.
-  `ctx init` prints the size before anything runs, and `ctx analyze --dry-run` prints the plan.
+- An agent's first pass reads the whole repository. On Express that was about $3 (see [What it costs](#what-it-costs));
+  nothing larger has been measured.
 
 ## Development
 
@@ -198,4 +231,6 @@ patterns: `*`, `**`, `?`, a trailing `/`, a leading `/` to anchor at the root, `
 npm test          # node --test, no dependencies; includes an end-to-end run of `analyze` against a stub agent
 ```
 
-`ctx` documents itself: this repository's own `.context/` was produced with it.
+## License
+
+MIT — see [LICENSE](LICENSE).
