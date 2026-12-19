@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "tool": "0.1.0",
+  "synced_at": "2026-12-19T23:55:52Z",
+  "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "docs": {
+    "BRIEF.md": {
+      "digest": "deb574440f1febe26ed0984819163424108c2bb8",
+      "files": 215,
+      "text": "d97736ae8c6d0fcbfe34c2992beb5989fb828b63",
+      "whole": true
+    },
+    "architecture.md": {
+      "digest": "deb574440f1febe26ed0984819163424108c2bb8",
+      "files": 215,
+      "text": "4269e9ff8a67d558776b6ef4735cdb620c672cff",
+      "whole": true
+    },
+    "conventions.md": {
+      "digest": "deb574440f1febe26ed0984819163424108c2bb8",
+      "files": 215,
+      "text": "77ea49be5059b7ef966aca50b035395ead908b78",
+      "whole": true
+    },
+    "decisions/D-0001-delegate-routing-to-the-external-router-package.md": {
+      "digest": "ea31f5380f64c654c83311d0bf7a8b5f6a20b632",
+      "files": 5,
+      "text": "af1ee24e9ba80c3611186a4b1f59f0fffa085618"
+    },
+    "decisions/D-0002-no-connect-dependency-middleware-split-into-pack.md": {
+      "digest": "d2eaf8e263a5aee8250013f92edcfc4b0d2b4d9b",
+      "files": 3,
+      "text": "1048f16731f0dc1d407e317f5495d8f9580b89a6"
+    },
+    "decisions/D-0003-mutate-req-and-res-prototypes-per-request-instea.md": {
+      "digest": "f30cc14ef59e77bb6f24dbe6bccdb04bf5c44db3",
+      "files": 4,
+      "text": "0f6378dc5d3c9aa30c924ffec1a944e6ff5e11d5"
+    },
+    "decisions/D-0004-keep-the-cve-2024-51999-patch-reverted-extended.md": {
+      "digest": "9814d4b46b83c8c0b46e212192474ef6ebebec29",
+      "files": 2,
+      "text": "df818b0a5f2d2c6a971184737a88c63be3e0887b"
+    },
+    "decisions/D-0005-support-node-18-and-replace-polyfill-dependencie.md": {
+      "digest": "dea76785fbc89268b71dd5aa8d56e2ba52e5f0e5",
+      "files": 7,
+      "text": "80c55ba06d45a2f7c8aaf83e3983bc2a8e6293cc"
+    },
+    "decisions/D-0006-test-with-mocha-and-supertest-6-against-the-publ.md": {
+      "digest": "9b81e2bffc35bf6df8a15eaa79bce623260bd9ed",
+      "files": 195,
+      "text": "28f9791f877c184f77739fdaccc3c7784814f6bc"
+    },
+    "decisions/D-0007-compile-etag-query-parser-and-trust-proxy-settin.md": {
+      "digest": "7f573c9e64d7fcfe11e4f3c8cd8e7789b00ad0c6",
+      "files": 4,
+      "text": "d9abeede8bc8ab9c2e609efa5117b7d63f1cb1c0"
+    },
+    "decisions/D-0008-derive-npm-dist-tag-from-package-version-in-the.md": {
+      "digest": "38a79f0541f178281aceefad181795fc24f96d69",
+      "files": 1,
+      "text": "32757e435465c5341ea3359f1ea988b3a17cf237"
+    },
+    "features.md": {
+      "digest": "deb574440f1febe26ed0984819163424108c2bb8",
+      "files": 215,
+      "text": "fa5fa9738e437bda1fcf32b52a0a657dc56f9690",
+      "whole": true
+    },
+    "glossary.md": {
+      "digest": "deb574440f1febe26ed0984819163424108c2bb8",
+      "files": 215,
+      "text": "e2e037ae018880708fc1875cea330556118f8989",
+      "whole": true
+    },
+    "harness.md": {
+      "digest": "fa4b2640c25fe775001d757cb02f8d18c52c290f",
+      "files": 30,
+      "text": "3b8e9e1e6e7cf96f90fbf2ba587fe15709a165c8"
+    },
+    "journal.md": {
+      "text": "095dc3805c066cb9a03bc3967b35246fa57dfd10"
+    },
+    "modules/.github.md": {
+      "digest": "f9e7bb08e3647c73df2bc9088320369aa1882fac",
+      "files": 6,
+      "text": "d4b697133987f3c04a46c03aa079cff0ccba873f"
+    },
+    "modules/_root.md": {
+      "digest": "7e487418599da5c8b9fc4ec54d5c274d8808ac24",
+      "files": 9,
+      "text": "90da0c696638ba1fa05023c5fc790ef60bfea721"
+    },
+    "modules/examples.md": {
+      "digest": "f6205837179c10f719e7f74342e760ffdc124b2d",
+      "files": 80,
+      "text": "93db4e4bfd4f192bfd1c3943352d5b4a45ba4e65"
+    },
+    "modules/lib.md": {
+      "digest": "14ce41787e5467a8ed6c799f060ccaa23c65517b",
+      "files": 6,
+      "text": "40712959cf5970b51a6b16dad1da7db5913effea"
+    },
+    "modules/test/_rest-01.md": {
+      "digest": "ce607b2a4656f76cc66c6be7dcb0a07685efd251",
+      "files": 19,
+      "text": "f94bf7f6846ae1ae9ec47fb74354a690b00d0957"
+    },
+    "modules/test/_rest-02.md": {
+      "digest": "fa7d876d7cfd434028111e7f40c66fee981d836e",
+      "files": 56,
+      "text": "a022ce5598272f203fc89f902464fe18e86c5c78"
+    },
+    "modules/test/_rest-03.md": {
+      "digest": "1f45880ec66ecf911083262d838a49f1d5565774",
+      "files": 21,
+      "text": "1fed9b2691263673d635c249c1d81ed17c9d905c"
+    },
+    "modules/test/acceptance.md": {
+      "digest": "4c26df5de3ea7c0a9bbf45af5ebae9a7331da34c",
+      "files": 18,
+      "text": "0c40221588aeaf680bd904a370eb8c7fca70fbab"
+    },
+    "open-questions.md": {
+      "text": "81d44ddff0b3ab4055280423f002d328faad39a1"
+    },
+    "operations.md": {
+      "digest": "118ffd7ae240e6695514b95af544a0734c8d363a",
+      "files": 10,
+      "text": "9de7a35f2cb4d3bbc1ac3e51066462694fe851d1"
+    },
+    "overview.md": {
+      "digest": "deb574440f1febe26ed0984819163424108c2bb8",
+      "files": 215,
+      "text": "5d140773439c56736692b629c67607072b3181df",
+      "whole": true
+    },
+    "risks.md": {
+      "digest": "deb574440f1febe26ed0984819163424108c2bb8",
+      "files": 215,
+      "text": "e76989090cea941c59ccebe7dafb4827ee0549ed",
+      "whole": true
+    }
+  },
+  "dirty": {
+    "AGENTS.md": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+  }
+}

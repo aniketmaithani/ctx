@@ -1,0 +1,11 @@
+{
+  "name": "express",
+  "version": 1,
+  "unit_tokens": 40000,
+  "bridges": {
+    "agents_md": true,
+    "claude_md": "auto"
+  },
+  "local": false,
+  "ignore": []
+}
