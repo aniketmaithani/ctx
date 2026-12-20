@@ -252,3 +252,26 @@ test('the clues a playbook prints are mined again once the files have changed', 
   assert.match(again, /`src\/pool\.js:4`/, 'the comment is cited where it is now');
   assert.ok(!/`src\/pool\.js:2`/.test(again));
 });
+
+test('small sibling directories share a unit instead of each costing a session', () => {
+  const files = [
+    file('README.md', 500), file('core/engine.js', 30_000),
+    file('a/x.js', 5000), file('b/x.js', 6000), file('c/x.js', 8000), file('d/x.js', 9000), // small: up to a quarter of the budget
+    file('e/x.js', 15_000), // big enough for a unit of its own
+    file('t/x.js', 1000), // tiny: joins the loose files
+  ];
+  const units = partitionUnits(files, 40_000);
+  assertPartition(files, units);
+  const byId = Object.fromEntries(units.map((u) => [u.id, u]));
+  assert.deepEqual(Object.keys(byId).sort(), ['_pack-01', '_root', 'core', 'e']);
+  assert.deepEqual(byId['_pack-01'].covers, ['a/**', 'b/**', 'c/**', 'd/**']);
+  assert.deepEqual(byId._root.files, ['README.md', 't/x.js']);
+
+  // A pack is cut at the budget, in name order; a lone small directory keeps its own name.
+  const more = partitionUnits([...files, file('f/x.js', 9000), file('g/x.js', 9000)], 40_000);
+  assert.deepEqual(more.filter((u) => u.id.startsWith('_pack')).map((u) => u.covers), [['a/**', 'b/**', 'c/**', 'd/**', 'f/**']]);
+  assert.ok(more.some((u) => u.id === 'g'), 'the one small directory left over is a unit under its own name');
+  const nested = partitionUnits([file('src/big.js', 45_000), file('src/one/x.js', 5000), file('src/two/x.js', 5000), file('lib/x.js', 1000)], 40_000);
+  assert.ok(nested.some((u) => u.id === 'src/_pack-01' && u.covers.join() === 'src/one/**,src/two/**'), JSON.stringify(nested.map((u) => u.id)));
+});
+

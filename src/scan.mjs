@@ -388,7 +388,9 @@ function collectHarness(root, files) {
 /**
  * Partition analyzable files into documentation units by directory, sized to be read in one sitting.
  * A directory that fits the budget is one unit; one that does not is split into its children, and its loose
- * files plus any tiny child directories become a `<dir>/_rest` unit (`_root` at the top level).
+ * files plus any tiny child directories become a `<dir>/_rest` unit (`_root` at the top level). Small sibling
+ * directories (up to a quarter of the budget each) are packed together into `<dir>/_pack-NN` units, so that a
+ * large repository is not cut into hundreds of sessions that each read a few files.
  */
 export function partitionUnits(files, budget = DEFAULT_UNIT_TOKENS) {
   const mk = (p) => ({ path: p, files: [], dirs: new Map(), tokens: 0, count: 0 });
@@ -411,6 +413,7 @@ export function partitionUnits(files, budget = DEFAULT_UNIT_TOKENS) {
   }
   const collect = (node) => [...node.files, ...[...node.dirs.values()].flatMap(collect)];
   const tiny = Math.max(1500, Math.floor(budget * 0.08));
+  const small = Math.floor(budget * 0.25);
   const units = [];
   const push = (id, covers, list, oversized) => {
     if (!list.length) return;
@@ -451,14 +454,33 @@ export function partitionUnits(files, budget = DEFAULT_UNIT_TOKENS) {
     }
     const rest = [...node.files];
     const covers = node.files.length ? [node.path ? `${node.path}/*` : '*'] : [];
+    const packable = [];
     for (const d of dirs) {
       // A tiny directory never becomes a unit of its own; if that makes the rest too big, pushSized cuts it into parts.
       if (d.tokens <= tiny) {
         rest.push(...collect(d));
         covers.push(`${d.path}/**`);
+      } else if (d.tokens <= small) {
+        packable.push(d);
       } else {
         visit(d);
       }
+    }
+    // Small siblings share a unit, in name order, up to the budget. A pack of one is just that directory's unit.
+    const packs = [];
+    let cur = [];
+    let curTokens = 0;
+    for (const d of packable) {
+      if (cur.length && curTokens + d.tokens > budget) { packs.push(cur); cur = []; curTokens = 0; }
+      cur.push(d);
+      curTokens += d.tokens;
+    }
+    if (cur.length) packs.push(cur);
+    let n = 0;
+    for (const pack of packs) {
+      if (pack.length === 1) { visit(pack[0]); continue; }
+      n++;
+      push(`${node.path ? `${node.path}/` : ''}_pack-${String(n).padStart(2, '0')}`, pack.map((d) => `${d.path}/**`), pack.flatMap(collect), false);
     }
     pushSized(node.path ? `${node.path}/_rest` : '_root', covers, rest);
   };
