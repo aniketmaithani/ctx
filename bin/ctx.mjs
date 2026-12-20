@@ -6,6 +6,9 @@ if (Number(process.versions.node.split('.')[0]) < 18) {
   process.exit(1);
 }
 
+// Output piped into `head` and the like: a closed pipe ends the program quietly instead of with a stack trace.
+process.stdout.on('error', function (err) { if (err && err.code === 'EPIPE') process.exit(0); throw err; });
+
 import('../src/cli.mjs').then(function (cli) { return cli.main(process.argv.slice(2)); }).then(
   function (code) { process.exitCode = code == null ? 0 : code; },
   function (err) {
