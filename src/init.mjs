@@ -5,7 +5,7 @@ import path from 'node:path';
 import { KB_DIR } from './files.mjs';
 import { runScan } from './scan.mjs';
 import { mineSignals } from './signals.mjs';
-import { kbPath, TOPICS, DEFAULT_CONFIG, saveConfig, hasKb, loadDocs, docGlobs, defaultName } from './kb.mjs';
+import { kbPath, TOPICS, DEFAULT_CONFIG, saveConfig, hasKb, loadDocs, docGlobs, defaultName, isStub } from './kb.mjs';
 import { writeIndexes } from './sync.mjs';
 import { exists, readText, writeText, today, formatFmValue, fillTemplate, git, isGitRepo, makeMatcher, TOOL_ROOT, CtxError } from './util.mjs';
 
@@ -37,15 +37,23 @@ export function areaTitle(area) {
   return `${m[1] || 'Top level'}: remaining parts${m[2] ? `, ${Number(m[2])}` : ''} (area)`;
 }
 
+const areaStubText = (area) => {
+  const title = areaTitle(area);
+  return fill('area.md', {
+    title, title_fm: formatFmValue(title), area_fm: formatFmValue(area.id), covers: formatFmValue(area.covers),
+    modules: area.docs.map((d) => `- \`.context/${d}\``).join('\n'),
+  });
+};
+const unitStubText = (unit) => {
+  const title = unitTitle(unit);
+  return fill('module.md', { title, title_fm: formatFmValue(title), unit_fm: formatFmValue(unit.id), covers: formatFmValue(unit.covers) });
+};
+
 /** Create the stub of an area doc unless one is already there. Returns true when it wrote one. */
 export function ensureAreaStub(root, area) {
   const abs = kbPath(root, area.doc);
   if (exists(abs)) return false;
-  const title = areaTitle(area);
-  writeText(abs, fill('area.md', {
-    title, title_fm: formatFmValue(title), area_fm: formatFmValue(area.id), covers: formatFmValue(area.covers),
-    modules: area.docs.map((d) => `- \`.context/${d}\``).join('\n'),
-  }));
+  writeText(abs, areaStubText(area));
   return true;
 }
 
@@ -53,18 +61,32 @@ export function ensureAreaStub(root, area) {
 export function ensureUnitStub(root, unit) {
   const abs = kbPath(root, unit.doc);
   if (exists(abs)) return false;
-  const title = unitTitle(unit);
-  writeText(abs, fill('module.md', {
-    title, title_fm: formatFmValue(title), unit_fm: formatFmValue(unit.id), covers: formatFmValue(unit.covers),
-  }));
+  writeText(abs, unitStubText(unit));
   return true;
+}
+
+let templateLineSet = null;
+/**
+ * A stub that nobody has started on: apart from its frontmatter and guide comments, every line is a line of some
+ * template (a heading, a table header, the list of an area's module docs). The scaffold may replace or remove such a
+ * stub; one with anything else in it is someone's work in progress, and is left alone.
+ */
+export function untouchedStub(text) {
+  if (!isStub(text)) return false;
+  if (!templateLineSet) {
+    templateLineSet = new Set();
+    for (const f of fs.readdirSync(path.join(TOOL_ROOT, 'templates'))) for (const l of template(f).split('\n')) templateLineSet.add(l.trim());
+  }
+  const body = text.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/<!-- guide[\s\S]*?-->/g, '');
+  return body.split('\n').every((l) => { const t = l.trim(); return !t || templateLineSet.has(t) || /^# /.test(t) || /^- `\.context\/modules\/[^`]+`$/.test(t); });
 }
 
 /**
  * Create whatever the knowledge base is missing: topical stubs, a module stub for every unit that no existing
  * module doc already covers, an area stub for every area, the decisions folder, and the generated indexes.
- * Module and area stubs that the current partition no longer proposes are removed: nobody wrote anything in them,
- * and left in place they would be reported as unwritten forever (after a `.contextignore` change, for example).
+ * Untouched module and area stubs follow the partition: one it no longer proposes is removed (left in place it would
+ * be reported as unwritten forever, after a `.contextignore` change for example), and one whose unit or area changed
+ * is written again. A stub someone has started writing in is never touched.
  * Returns the paths it created.
  */
 export function scaffold(root, scan) {
@@ -86,9 +108,12 @@ export function scaffold(root, scan) {
     if (ensureUnitStub(root, unit)) created.push(unit.doc);
   }
   for (const area of scan.areas || []) if (ensureAreaStub(root, area)) created.push(area.doc);
-  const planned = new Set([...scan.units.map((u) => u.doc), ...(scan.areas || []).map((a) => a.doc)]);
+  const planned = new Map([...scan.units.map((u) => [u.doc, () => unitStubText(u)]), ...(scan.areas || []).map((a) => [a.doc, () => areaStubText(a)])]);
   for (const d of loadDocs(root)) {
-    if ((d.type === 'module' || d.type === 'area') && d.stub && !planned.has(d.rel)) fs.rmSync(kbPath(root, d.rel));
+    if ((d.type !== 'module' && d.type !== 'area') || !untouchedStub(d.text)) continue;
+    const want = planned.get(d.rel);
+    if (!want) fs.rmSync(kbPath(root, d.rel));
+    else if (d.text !== want()) writeText(kbPath(root, d.rel), want());
   }
   fs.mkdirSync(kbPath(root, 'decisions'), { recursive: true });
   writeIndexes(root);

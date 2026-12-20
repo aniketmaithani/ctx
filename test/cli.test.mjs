@@ -279,13 +279,21 @@ test('areas come and go with the partition, and stubs nobody wrote do not outliv
   assert.match(ctx(root, ['init']).stdout, /2 areas: too many module docs/);
   assert.equal(has(root, '.context/areas/_rest-01.md'), true);
 
-  // jobs/ leaves the analysis; its unwritten stub goes, and so do the area stubs of the old grouping.
+  // An area stub nobody has started follows its area; one with someone's notes in it is left alone.
+  fs.writeFileSync(cfgPath, JSON.stringify({ ...cfg, areas: { after: 2, size: 3 } }, null, 2) + '\n');
+  ctx(root, ['init']);
+  assert.match(read(root, '.context/areas/_rest-01.md'), /modules\/jobs\.md/, 'the untouched stub was written again for its new members');
+  fs.appendFileSync(path.join(root, '.context', 'areas', '_rest-02.md'), '\nNotes so far: web is the front end.\n');
+
+  // jobs/ leaves the analysis; its unwritten stub goes, and so do the untouched area stubs of the old grouping.
   write(root, '.contextignore', 'jobs/\n');
   fs.writeFileSync(cfgPath, JSON.stringify({ ...cfg, areas: { after: 10 } }, null, 2) + '\n');
   ctx(root, ['init']);
   assert.equal(has(root, '.context/modules/jobs.md'), false);
   assert.equal(has(root, '.context/areas/_rest-01.md'), false);
+  assert.equal(has(root, '.context/areas/_rest-02.md'), true, 'a stub someone has started writing in is never removed');
   assert.equal(has(root, '.context/modules/api.md'), true);
+  fs.rmSync(path.join(root, '.context', 'areas'), { recursive: true });
   assert.equal(ctx(root, ['check']).code, 0);
 });
 
