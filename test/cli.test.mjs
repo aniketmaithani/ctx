@@ -262,6 +262,11 @@ test('a repository with too many module docs for one session gets areas, summari
   assert.match(read(root, '.context/INDEX.md'), /## Areas[\s\S]*areas\/_rest-02\.md/);
   assert.match(ctx(root, ['playbook', 'area', 'nope']).stderr, /no area "nope"\. Areas: _rest-01, _rest-02/);
   assert.equal(ctx(root, ['check']).code, 0);
+  const areaDoc = path.join(root, '.context', 'areas', '_rest-01.md');
+  fs.writeFileSync(areaDoc, fs.readFileSync(areaDoc, 'utf8').replace(/^covers: .*$/m, 'covers: []'));
+  const bad = ctx(root, ['check']);
+  assert.equal(bad.code, 1);
+  assert.match(bad.stdout, /areas\/_rest-01\.md:1\s+`covers` is empty — an area doc must say which paths/);
 });
 
 test('areas come and go with the partition, and stubs nobody wrote do not outlive it', () => {
