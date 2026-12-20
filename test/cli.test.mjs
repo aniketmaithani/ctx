@@ -264,6 +264,26 @@ test('a repository with too many module docs for one session gets areas, summari
   assert.equal(ctx(root, ['check']).code, 0);
 });
 
+test('areas come and go with the partition, and stubs nobody wrote do not outlive it', () => {
+  const root = multiUnitRepo();
+  ctx(root, ['init', '--unit-tokens', '2000']);
+  assert.match(ctx(root, ['playbook', 'area', 'x']).stderr, /this repository has no areas/);
+  const cfgPath = path.join(root, '.context', 'config.json');
+  const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+  fs.writeFileSync(cfgPath, JSON.stringify({ ...cfg, areas: { after: 2, size: 2 } }, null, 2) + '\n');
+  ctx(root, ['init']);
+  assert.equal(has(root, '.context/areas/_rest-01.md'), true);
+
+  // jobs/ leaves the analysis; its unwritten stub goes, and so do the area stubs of the old grouping.
+  write(root, '.contextignore', 'jobs/\n');
+  fs.writeFileSync(cfgPath, JSON.stringify({ ...cfg, areas: { after: 10 } }, null, 2) + '\n');
+  ctx(root, ['init']);
+  assert.equal(has(root, '.context/modules/jobs.md'), false);
+  assert.equal(has(root, '.context/areas/_rest-01.md'), false);
+  assert.equal(has(root, '.context/modules/api.md'), true);
+  assert.equal(ctx(root, ['check']).code, 0);
+});
+
 test('analyze stops at a failed unit, and a re-run resumes instead of starting over', () => {
   const root = multiUnitRepo();
   ctx(root, ['init', '--unit-tokens', '2000']);

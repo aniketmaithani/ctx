@@ -63,6 +63,8 @@ export function ensureUnitStub(root, unit) {
 /**
  * Create whatever the knowledge base is missing: topical stubs, a module stub for every unit that no existing
  * module doc already covers, an area stub for every area, the decisions folder, and the generated indexes.
+ * Module and area stubs that the current partition no longer proposes are removed: nobody wrote anything in them,
+ * and left in place they would be reported as unwritten forever (after a `.contextignore` change, for example).
  * Returns the paths it created.
  */
 export function scaffold(root, scan) {
@@ -84,6 +86,10 @@ export function scaffold(root, scan) {
     if (ensureUnitStub(root, unit)) created.push(unit.doc);
   }
   for (const area of scan.areas || []) if (ensureAreaStub(root, area)) created.push(area.doc);
+  const planned = new Set([...scan.units.map((u) => u.doc), ...(scan.areas || []).map((a) => a.doc)]);
+  for (const d of loadDocs(root)) {
+    if ((d.type === 'module' || d.type === 'area') && d.stub && !planned.has(d.rel)) fs.rmSync(kbPath(root, d.rel));
+  }
   fs.mkdirSync(kbPath(root, 'decisions'), { recursive: true });
   writeIndexes(root);
   return created;
