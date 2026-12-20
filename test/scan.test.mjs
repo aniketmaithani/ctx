@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { partitionUnits, keepDocumentedUnits, runScan, summarizeScan, stackLine } from '../src/scan.mjs';
+import { partitionUnits, keepDocumentedUnits, planAreas, runScan, summarizeScan, stackLine } from '../src/scan.mjs';
 import { makeMatcher } from '../src/util.mjs';
 import { makeFixture, write, tmpDir, has, ctx } from './helpers.mjs';
 
@@ -275,3 +275,30 @@ test('small sibling directories share a unit instead of each costing a session',
   assert.ok(nested.some((u) => u.id === 'src/_pack-01' && u.covers.join() === 'src/one/**,src/two/**'), JSON.stringify(nested.map((u) => u.id)));
 });
 
+test('past a threshold of units, areas group them by path so the synthesis reads one doc per area', () => {
+  const u = (id) => ({ id, doc: `modules/${id}.md`, covers: [`${id}/**`] });
+  const ids = ['_root', 'docs', 'src/a/1', 'src/a/2', 'src/a/3', 'src/a/4', 'src/b/1', 'src/b/2', 'src/c', 'tests/1', 'tests/2', 'tests/3'];
+  const units = ids.map(u);
+  assert.deepEqual(planAreas(units, { after: 12, size: 5 }), [], 'at or under the threshold there are no areas');
+
+  const areas = planAreas(units, { after: 5, size: 5 });
+  const members = Object.fromEntries(areas.map((a) => [a.id, a.units]));
+  assert.deepEqual(members, {
+    _rest: ['_root', 'docs'], // top-level odds and ends
+    'src/_rest': ['src/b/1', 'src/b/2', 'src/c'], // src was too big: split one level down; src/b alone was too small
+    'src/a': ['src/a/1', 'src/a/2', 'src/a/3', 'src/a/4'],
+    tests: ['tests/1', 'tests/2', 'tests/3'],
+  });
+  assert.deepEqual(areas.flatMap((a) => a.units).sort(), [...ids].sort(), 'every unit is in exactly one area');
+  const a = areas.find((x) => x.id === 'src/a');
+  assert.equal(a.doc, 'areas/src/a.md');
+  assert.deepEqual(a.docs, ['modules/src/a/1.md', 'modules/src/a/2.md', 'modules/src/a/3.md', 'modules/src/a/4.md']);
+  assert.deepEqual(a.covers, ['src/a/1/**', 'src/a/2/**', 'src/a/3/**', 'src/a/4/**']);
+
+  // A leftover pool too small to be an area moves up a level instead of becoming an area of one or two.
+  const fewer = planAreas(units.filter((x) => x.id !== 'src/c'), { after: 5, size: 5 });
+  assert.deepEqual(fewer.find((x) => x.id === '_rest').units, ['_root', 'docs', 'src/b/1', 'src/b/2']);
+  assert.ok(!fewer.some((x) => x.id === 'src/_rest'));
+  // A pool larger than an area may be is cut into parts.
+  assert.deepEqual(planAreas(units.filter((x) => x.id !== 'src/c'), { after: 5, size: 2 }).filter((x) => x.id.startsWith('_rest')).map((x) => x.id), ['_rest-01', '_rest-02']);
+});

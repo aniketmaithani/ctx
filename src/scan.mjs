@@ -6,7 +6,7 @@ import { indexFiles, listPaths, KB_DIR } from './files.mjs';
 import { projectName, loadDocs, docGlobs } from './kb.mjs';
 import { git, gitHead, isGitRepo, readText, readJson, writeJson, exists, estimateTokens, makeMatcher, sha1, nowIso, fmtNum, fmtTokens, plural } from './util.mjs';
 
-export const SCAN_VERSION = 1;
+export const SCAN_VERSION = 2; // 2: units carry packs, and the scan plans areas
 export const DEFAULT_UNIT_TOKENS = 40_000;
 export const cachePath = (root, name) => path.join(root, KB_DIR, '.cache', name);
 
@@ -518,6 +518,53 @@ export function keepDocumentedUnits(units, files, docs, budget = DEFAULT_UNIT_TO
   return [...units.filter((u) => !u.files.every((p) => owned.has(p))), ...kept].sort((a, b) => a.id.localeCompare(b.id));
 }
 
+// ---------- areas ----------
+
+export const AREA_DEFAULTS = { after: 30, size: 25 };
+
+/**
+ * Group units into areas when there are too many module docs for one session to read: past `after` units, each
+ * area gathers at most `size` of them by path prefix, and the synthesis reads the area docs instead of every
+ * module doc. A prefix with too many units is split one directory level further down; prefixes with fewer than
+ * three units are pooled into a `<prefix>/_rest` area (`_rest` at the top), cut into `-NN` parts when large. A pool
+ * too small to be an area of its own (fewer than three units) moves up into the pool of the level above.
+ * Returns [] for a repository small enough to be synthesized from its module docs directly.
+ */
+export function planAreas(units, { after = AREA_DEFAULTS.after, size = AREA_DEFAULTS.size } = {}) {
+  if (units.length <= after) return [];
+  const areas = [];
+  const byId = (a, b) => a.id.localeCompare(b.id);
+  const add = (id, list) => areas.push({
+    id, doc: `areas/${id}.md`, units: list.map((u) => u.id).sort(), docs: list.map((u) => u.doc).sort(),
+    covers: [...new Set(list.flatMap((u) => u.covers))].sort(),
+  });
+  const chunked = (id, list) => {
+    if (list.length <= size) { add(id, list); return; }
+    for (let i = 0; i < list.length; i += size) add(`${id}-${String(i / size + 1).padStart(2, '0')}`, list.slice(i, i + size));
+  };
+  const split = (prefix, list, depth) => { // returns the units it leaves for the level above to pool
+    const groups = new Map();
+    const pool = [];
+    for (const u of list) {
+      const segs = u.id.split('/');
+      if (segs.length <= depth + 1) { pool.push(u); continue; } // the unit sits at this level
+      const key = segs.slice(0, depth + 1).join('/');
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(u);
+    }
+    for (const [key, members] of [...groups].sort((a, b) => a[0].localeCompare(b[0]))) {
+      if (members.length < 3) pool.push(...members);
+      else if (members.length <= size) add(key, members.sort(byId));
+      else pool.push(...split(key, members, depth + 1));
+    }
+    if (prefix && pool.length < 3) return pool;
+    if (pool.length) chunked(prefix ? `${prefix}/_rest` : '_rest', pool.sort(byId));
+    return [];
+  };
+  split('', units, 0);
+  return areas.sort(byId);
+}
+
 // ---------- git summary ----------
 
 function gitSummary(root) {
@@ -563,6 +610,7 @@ export function runScan(root, { unitTokens, write = true } = {}) {
   const units = keepDocumentedUnits(partitionUnits(files, budget), files, exists(path.join(root, KB_DIR)) ? loadDocs(root) : [], budget);
   const unitOf = new Map();
   for (const u of units) for (const p of u.files) unitOf.set(p, u.id);
+  const areas = planAreas(units, { ...AREA_DEFAULTS, ...(cfg.areas || {}) });
 
   const scan = {
     version: SCAN_VERSION,
@@ -593,6 +641,7 @@ export function runScan(root, { unitTokens, write = true } = {}) {
       large: files.filter((f) => f.large).map((f) => ({ path: f.path, bytes: f.bytes })),
     },
     units,
+    areas,
     files: files.map((f) => ({ path: f.path, bytes: f.bytes, lines: f.lines, kind: f.kind, lang: f.lang, analyzable: f.analyzable, unit: unitOf.get(f.path) || null, ...(f.large ? { large: true } : {}) })),
   };
   scan.ms = Date.now() - started;
