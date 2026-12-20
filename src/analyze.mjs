@@ -195,8 +195,8 @@ export function estimateRun({ mapTokens, mapSessions, areaSessions, later = ['sy
   if (main && mapper) {
     const mapCost = mapper.mapPerMSource != null ? (mapTokens / 1e6) * mapper.mapPerMSource
       : (mapTokens * (MAP_RATIO.read * mapper.read + MAP_RATIO.write * mapper.write + MAP_RATIO.out * mapper.out)) / 1e6;
-    const later = (areaSessions + laterSessions) * (LATER_SESSION.read * main.read + LATER_SESSION.write * main.write + LATER_SESSION.out * main.out) / 1e6;
-    dollars = mapCost + later;
+    const laterCost = (areaSessions + laterSessions) * (LATER_SESSION.read * main.read + LATER_SESSION.write * main.write + LATER_SESSION.out * main.out) / 1e6;
+    dollars = mapCost + laterCost;
   }
   return { minutes: mins, dollars };
 }
