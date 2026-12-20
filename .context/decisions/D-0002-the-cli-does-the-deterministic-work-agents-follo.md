@@ -15,7 +15,7 @@ recorded: 2026-12-20
 
 ## Decision
 
-`ctx` contains no model call. It inventories the repository, mines its history, tracks freshness, validates citations and renders instructions. An agent does the reading and the writing by running `ctx playbook <name>` and following the output (`src/playbooks.mjs:133`). The playbooks are files in the tool (`playbooks/*.md`, named in `src/playbooks.mjs:12`), rendered at call time with the facts of the repository in front of them; none of their text is copied into the target repository. The installed skill is a routing table that says so (`skill/ctx/SKILL.md:11`). The headless driver feeds the same playbooks to the agent's own command line (`src/analyze.mjs:323`).
+`ctx` contains no model call. It inventories the repository, mines its history, tracks freshness, validates citations and renders instructions. An agent does the reading and the writing by running `ctx playbook <name>` and following the output (`src/playbooks.mjs:133`). The playbooks are files in the tool (`playbooks/*.md`, named in `src/playbooks.mjs:12`), rendered at call time with the facts of the repository in front of them; none of their text is copied into the target repository. The installed skill is a routing table that says so (`skill/ctx/SKILL.md:11`). The headless driver feeds the same playbooks to the agent's own command line (`src/analyze.mjs:328`).
 
 ## Why
 

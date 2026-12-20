@@ -1,39 +1,39 @@
 {
   "version": 1,
   "tool": "0.1.0",
-  "synced_at": "2026-12-20T05:53:54Z",
-  "commit": "8d7e17a62d398d18fff8b6e7e85ec4cf236efc25",
+  "synced_at": "2026-12-20T10:22:03Z",
+  "commit": "02ea3d2299e1b2e025cb6896f51ac96795927ad1",
   "docs": {
     "BRIEF.md": {
-      "digest": "e71d95bab8a5311f01b73ae1654c9ae852c5ff5e",
+      "digest": "6577fd42e6ae570c29feb3abcd8b6477055392d6",
       "files": 58,
-      "text": "38c30391f7a7c38a3671d7fc989142a478bfcfb8",
+      "text": "9f9c852efc57d1df8922332f6a7372f683a1d97f",
       "whole": true
     },
     "architecture.md": {
-      "digest": "e71d95bab8a5311f01b73ae1654c9ae852c5ff5e",
+      "digest": "6577fd42e6ae570c29feb3abcd8b6477055392d6",
       "files": 58,
-      "text": "3fff05ff2864b64ea87cda1eafd2a05514f41f11",
+      "text": "96a1cde35a1583ac51c364cf3e93d7f201cd4551",
       "whole": true
     },
     "conventions.md": {
-      "digest": "e71d95bab8a5311f01b73ae1654c9ae852c5ff5e",
+      "digest": "6577fd42e6ae570c29feb3abcd8b6477055392d6",
       "files": 58,
       "text": "d01b6c1efbd79abf5f27349b46b3997fa55dc08a",
       "whole": true
     },
     "decisions/D-0001-no-runtime-dependencies-and-node-18-as-the-floor.md": {
-      "digest": "d3a7b9165804ac56f4771948672e0e27725f5b63",
+      "digest": "5c942d74022bf73f020099d26c7f5aab287aae79",
       "files": 27,
-      "text": "756ac436b20eb766605da0a3844f6c88c035c6a2"
+      "text": "3fc13e7c513d4e156893f1f253c24fa8b11b5161"
     },
     "decisions/D-0002-the-cli-does-the-deterministic-work-agents-follo.md": {
-      "digest": "b998c00100b7af69b3c012338b52e7fdcbf7ea02",
+      "digest": "c6284b57f270f1601ea08d7fd3ad1d092a93ec1f",
       "files": 14,
-      "text": "963fdd3646c8356a69b9851c3982f13d3aed8a16"
+      "text": "e1d3f4b9d7a6352bdccb290e886fbf93433d5d35"
     },
     "decisions/D-0003-the-knowledge-base-is-markdown-committed-inside.md": {
-      "digest": "a6770f82acb892c8331cf0abcdf59aa884ffc289",
+      "digest": "14aec2ef946c34473b8294725401edd4cd3d578f",
       "files": 16,
       "text": "f2a33988112c1ff80ed76cbfc1761b76573ac862"
     },
@@ -58,7 +58,7 @@
       "text": "37bec739edd680cac2a8dcd1b9c6ceb84e91ef0c"
     },
     "decisions/D-0008-files-that-look-like-secrets-are-never-read.md": {
-      "digest": "ccd2fec56ad6e640fd48a429606034b34064208c",
+      "digest": "a38affab57edc04230c26d352997bda1cd666c73",
       "files": 4,
       "text": "8e566396b8b5891178a8dbbfdf9ef1a8dfc4a448"
     },
@@ -73,23 +73,23 @@
       "text": "ea6e71f7926f683322e9c8c04e53b92df74e8d70"
     },
     "decisions/D-0011-headless-runs-drive-the-agents-own-cli-under-an.md": {
-      "digest": "bcbd298a26173845c11abed773867fa7a987cead",
+      "digest": "3eb05ebb5d1eccac49c7ace649ce0b71bcc489f6",
       "files": 1,
-      "text": "c232b5763bcacc2143a69f231d4dbd90cef7fc79"
+      "text": "58f34d4ef85c79b401e30f4dc2869143c36216f8"
     },
     "decisions/D-0012-large-repositories-are-synthesized-through-area.md": {
-      "digest": "790eb4a409b2fac0fff53df9dce473d780806c19",
+      "digest": "e4840d0718345aa938d246c844adca30a3516e77",
       "files": 7,
-      "text": "32ad18bd41a958afdfac842f2639d162234cca73"
+      "text": "f5b298b593193390af555d1c7296f10aa06f90fb"
     },
     "features.md": {
-      "digest": "e71d95bab8a5311f01b73ae1654c9ae852c5ff5e",
+      "digest": "6577fd42e6ae570c29feb3abcd8b6477055392d6",
       "files": 58,
-      "text": "5802568083911efb2fe097fae6175568707d3a37",
+      "text": "6056c96a68fb5d7736923b9fd8fed1fa22c43745",
       "whole": true
     },
     "glossary.md": {
-      "digest": "e71d95bab8a5311f01b73ae1654c9ae852c5ff5e",
+      "digest": "6577fd42e6ae570c29feb3abcd8b6477055392d6",
       "files": 58,
       "text": "f664aaa71ce5ea3858b6fab7b63f4563d95f0d62",
       "whole": true
@@ -100,35 +100,35 @@
       "text": "1c635a23f5d341065ff3c2bf969ec0f5aec1132d"
     },
     "journal.md": {
-      "text": "405af1e0d87bd43f77ca4888641238ee5274f718"
+      "text": "865321e57ecd189a5783e149a37a13d55f270688"
     },
     "modules/_root.md": {
-      "digest": "3715742f80baa25f97d3e5c814f654b00805fe3d",
+      "digest": "a4cccec985464e749eac395abde34cb2bc8cfbc7",
       "files": 8,
-      "text": "71cf4daed8c9fd60b3a6557256681812ea587291"
+      "text": "593cca6bf9f8c6a5b3cc08c9e930288cfd9d077e"
     },
     "modules/playbooks.md": {
-      "digest": "4d6ad0209de156424999303087997b0ae5fa20bc",
+      "digest": "77c5116656f87b825aec7e5b749d120f13a9cc4c",
       "files": 11,
-      "text": "a87eefb40da43cc70f50ed36ba277f2171b73b6b"
+      "text": "729c250cc12bae9ed6e53869bff9d89a72df3107"
     },
     "modules/src.md": {
-      "digest": "36ea3f1eda023ec51c5a274691293ac95e1672e1",
+      "digest": "8ed667286fea5bc954645bc2805ad190d26bb2db",
       "files": 16,
-      "text": "1ff30dd4456c073ed34c717e4767edb113a3186d"
+      "text": "8589f2198f7d550f494862d161ab33555ae84cd0"
     },
     "modules/templates.md": {
-      "digest": "efc4c053847bc7eea1a4fcb8d5663bb27fee083f",
+      "digest": "957af975341dde19c0812b43e1abc7892ee0202b",
       "files": 14,
-      "text": "5b568900b930db531ef4229b1b1de417930c091f"
+      "text": "1861f32f7ccf6fd93bf811f5a66fd5b38d0b2657"
     },
     "modules/test.md": {
-      "digest": "a68c272bdd97ac409d70fed722c7996b51100e77",
+      "digest": "b7648122d20a7a8fdc57d3cfed3b0c26730ad515",
       "files": 9,
-      "text": "727597b89d5f854ae479c744545379d1210a412f"
+      "text": "e6c3e49eebf593f131d174f8206ead675fab20d0"
     },
     "open-questions.md": {
-      "text": "59dce855f74bb9326006b464d8aa54418f26b893"
+      "text": "1499244dc8b1c119b0804d0bd300a9182a0db04e"
     },
     "operations.md": {
       "digest": "c5238c24851c5f6cf5dbb55ae2be3c82209e5bde",
@@ -136,15 +136,15 @@
       "text": "f6247bad94c6f561dc15ec07db02b9ce05d64086"
     },
     "overview.md": {
-      "digest": "e71d95bab8a5311f01b73ae1654c9ae852c5ff5e",
+      "digest": "6577fd42e6ae570c29feb3abcd8b6477055392d6",
       "files": 58,
-      "text": "fb67b2bc1527017bb6110889f9c94b95ac059713",
+      "text": "92cc3cfd29eb04d93666485a3d9d98a9dcbeaad0",
       "whole": true
     },
     "risks.md": {
-      "digest": "e71d95bab8a5311f01b73ae1654c9ae852c5ff5e",
+      "digest": "6577fd42e6ae570c29feb3abcd8b6477055392d6",
       "files": 58,
-      "text": "8b045078e4c3a374ff546a62b1f5f3bbdd7a1e76",
+      "text": "71a431f479d65d4be186cd372899a2673861c0b6",
       "whole": true
     }
   },

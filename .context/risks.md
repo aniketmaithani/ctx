@@ -14,8 +14,8 @@ Severity is by likely damage to someone who uses or changes the tool.
 - **Lists kept in step by hand.** *Medium.* The command surface is described in the README, the help text, the skill's table and the playbook registry; the topical docs in `TOPICS` (`src/kb.mjs:11`), `SYNTH_DOCS` (`src/analyze.mjs:16`) and the stub agent's own copy; the rule about which statuses bind in four places. Tests cover part of the first list only. `modules/_root.md` and `modules/src.md` name every copy.
 - **Prose that lives in code.** *Low.* The playbooks are text, but every conditional sentence an agent reads is built in `src/playbooks.mjs` (`src/playbooks.mjs:176`). A change of wording has to be made in both places.
 - **Locks are judged by age.** *Low.* A lock directory older than ten seconds counts as abandoned and is claimed by renaming it (`src/kb.mjs:57`). A holder that is alive but slower than that loses the lock, and two waiters that claim the same abandoned lock within the same instant can both proceed. The critical sections take milliseconds.
-- **Large repositories are untested end to end.** *High for anyone who tries one.* The area step that lets the synthesis work past 30 units (`src/scan.mjs:533`) has run only against the stub agent. Whether an agent writes area docs good enough to synthesize from, and what such a run really costs, is unknown until someone runs one: Django would take about 4.4 hours and $39–$155 by the tool's own estimate.
-- **The cost estimate goes stale.** *Low.* It is scaled from one measured run, with API list prices of 2026-12-20 written into the code (`src/analyze.mjs:177`). Prices and models change; the range it prints (half to twice the figure) is a guide, not a quote.
+- **Large repositories have been run end to end once.** *Medium.* Django without `tests/` and `docs/` (3.9M tokens of source, 149 units, 17 areas; the area step is `src/scan.mjs:533`) took 2 h 34 min and $42.72 with Sonnet and Haiku. Every session produced its docs on the first attempt, `ctx check` found no errors, and three claims of the brief checked against the code held. One run on one repository: a codebase with a different shape, or one past ~4M tokens, is still untried.
+- **The cost estimate goes stale.** *Low.* It is calibrated on two measured runs (Express and Django, within 6% of each on cost), with API list prices of 2026-12-20 written into the code (`src/analyze.mjs:177`). Prices and models change; the range it prints (half to twice the figure) is a guide, not a quote.
 - **The stub test is line-based.** *Low.* A doc counts as unwritten while the stub marker stands alone on a line outside a code fence (`src/kb.mjs:43`). Docs about `ctx` itself have to mention the marker in running text only.
 
 ## Technical debt
@@ -44,7 +44,7 @@ Severity is by likely damage to someone who uses or changes the tool.
 
 ## Operational risks
 
-- **Little mileage.** *High.* New, never released, used for real three times. The cost of a first analysis has been measured once: Express, 216 files, about $3 with Sonnet and Haiku (`examples/express/README.md`). Anything much larger is an extrapolation.
+- **Little mileage.** *High.* New, never released, used for real three times. The cost of a first analysis has been measured twice with Sonnet and Haiku: Express, 216 files, about $3 (`examples/express/README.md`), and most of Django, $43 (`README.md`). Anything larger than that is an extrapolation.
 - **Nobody has reviewed the decisions.** Every record in `decisions/` is `accepted` on the word of the agent that built the tool. They bind later agents all the same.
 - **CI runs the tests, nothing more.** No lint, no release automation, and nothing exercises `ctx analyze` with a real agent.
 - **The installation points at one folder.** The launcher and the installed skill hold this checkout's absolute path; moving or deleting the folder breaks `ctx` everywhere until `setup` is run again (`src/setup.mjs:9`).

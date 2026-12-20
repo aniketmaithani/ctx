@@ -28,3 +28,11 @@ Who: Claude, at the maintainer's request, after a scale test on Django (7,109 fi
 - **Docs**: the five module docs were revised by three Sonnet agents following `ctx playbook map`, in parallel; the topical docs, the brief and D-0010 to D-0012 by hand. The license and CI were added earlier the same day (Q-001, Q-005).
 - **Still uncertain**: no real agent has written an area doc (Q-018). The cost figures are extrapolated from one run on Express.
 
+## 2026-12-20 — the first large run, by the agent that built the tool
+Who: Claude, at the maintainer's request (Q-018).
+
+- **Run**: `ctx analyze --model claude-sonnet-5-5 --map-model claude-haiku-5-5 --budget 5` on Django, with `tests/` and `docs/` in `.contextignore`: 149 units, 17 areas, 169 sessions, all on the first attempt; 2 h 34 min; $42.72 at list prices from the session transcripts ($29.02 Haiku mapping, $10.59 areas, $3.11 the last three steps). Nothing outside `.context/` changed; `ctx check` found no errors and 59 warnings.
+- **Quality**: the brief and fourteen inferred decisions read as specific to Django; three claims checked against the code held (the cached_property deprecation, the 2048-byte cookie cap with its reason, `call_command` skipping checks).
+- **What it exposed, fixed the same day**: 58 of the 59 warnings came from area agents naming module docs by shortened paths, which check reads as missing files; the area playbook and template now ask for the full path. The estimate was low (2.0 h, $36 at the middle of its range): it is now calibrated on both runs, with its own figures for area sessions and for the later sessions of a large repository.
+- **Still uncertain**: one large repository, of one shape. The output stays in a scratch folder; it has not been published.
+

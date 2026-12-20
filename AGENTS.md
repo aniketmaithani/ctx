@@ -64,7 +64,7 @@ All twelve decisions are `accepted` on the word of the agent that built the tool
 
 ### Watch out
 
-- **Large repositories have never been analysed end to end.** The areas step is tested with the stub agent only; the estimate in `ctx analyze --dry-run` is scaled from one run on Express.
+- **Large repositories have been analysed end to end once**: Django without tests and docs, 169 sessions, 2 h 34 min, $42.72. The estimate in `ctx analyze --dry-run` is calibrated on that run and on Express; past ~4M tokens of source it is an extrapolation.
 
 - **Printing a playbook can write.** `init` and `refresh` rescan and scaffold; `map` creates a stub, and re-points moved citations in a doc that is being revised (`src/playbooks.mjs:173`).
 - **A refused sync has already rewritten the numbers of moved citations** (`src/sync.mjs:151`).

@@ -99,9 +99,9 @@ flowchart TD
 3. Name the files that changed: from the local baseline when there is one, otherwise from `git diff` against the synced commit, corrected by the `dirty` overlay (`src/status.mjs:13`).
 4. Classify citations as moved or changed (`src/citations.mjs:251`), list code that no module doc covers, and print the next command.
 
-**5. `ctx analyze`** (`src/analyze.mjs:225`)
+**5. `ctx analyze`** (`src/analyze.mjs:230`)
 
-1. Plan from a read-only scan which of `map`, `areas`, `synthesize`, `decisions` and `finalize` still have work (`src/analyze.mjs:15`); `areas` exists only in a repository with more than 30 units. Print the plan, the agent's permissions, the secret files and an estimate of the time and, for Claude models it knows, the cost (`src/analyze.mjs:188`), and ask once.
+1. Plan from a read-only scan which of `map`, `areas`, `synthesize`, `decisions` and `finalize` still have work (`src/analyze.mjs:15`); `areas` exists only in a repository with more than 30 units. Print the plan, the agent's permissions, the secret files and an estimate of the time and, for Claude models it knows, the cost (`src/analyze.mjs:193`), and ask once.
 2. Run `init`, then each phase. A step is one agent session with a freshly rendered playbook.
 3. A step counts only if the agent exits 0 and the docs it owed are no longer stubs; it is retried once.
 4. Afterwards compare source hashes with a snapshot taken before the run, and warn if anything outside `.context/` changed (`src/analyze.mjs:153`).

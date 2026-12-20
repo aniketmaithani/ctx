@@ -15,7 +15,7 @@ recorded: 2026-12-20
 
 ## Decision
 
-`ctx analyze` runs four phases, five in a repository large enough to have areas (`src/analyze.mjs:15`), as separate non-interactive sessions of an agent's command line: `claude -p`, `codex exec`, or any command that reads a prompt on standard input (`src/analyze.mjs:47`). It prints a plan and writes nothing until the run is confirmed (`src/analyze.mjs:299`). Claude Code is started in `acceptEdits` mode with an explicit list of allowed tools (`src/analyze.mjs:59`). A step counts as done only when the docs it was meant to write are no longer templates; the agent's exit code and its closing message are not proof (`src/analyze.mjs:325`). Every file outside `.context/` is hashed before and after, and any difference is reported (`src/analyze.mjs:366`).
+`ctx analyze` runs four phases, five in a repository large enough to have areas (`src/analyze.mjs:15`), as separate non-interactive sessions of an agent's command line: `claude -p`, `codex exec`, or any command that reads a prompt on standard input (`src/analyze.mjs:47`). It prints a plan and writes nothing until the run is confirmed (`src/analyze.mjs:304`). Claude Code is started in `acceptEdits` mode with an explicit list of allowed tools (`src/analyze.mjs:59`). A step counts as done only when the docs it was meant to write are no longer templates; the agent's exit code and its closing message are not proof (`src/analyze.mjs:330`). Every file outside `.context/` is hashed before and after, and any difference is reported (`src/analyze.mjs:371`).
 
 ## Why
 
@@ -28,8 +28,8 @@ Source: decided by the implementing agent (Claude) while building v0.1 on 2026-1
 
 ## Evidence
 
-- [code] `src/analyze.mjs:217` and the line under it: what "done" means for the two middle phases.
-- [code] `src/analyze.mjs:274`: `--map-model` gives the mapping sessions, which do most of the reading, a model of their own.
+- [code] `src/analyze.mjs:222` and the line under it: what "done" means for the two middle phases.
+- [code] `src/analyze.mjs:279`: `--map-model` gives the mapping sessions, which do most of the reading, a model of their own.
 - [code] `src/analyze.mjs:102`: a session past its time limit is terminated, then killed.
 - [history] Full runs with Claude Code on 2026-12-20 against a small test repository completed all four phases under this allow-list; the agent reported two denied calls (`git -C` and an absolute path to `ctx`) and worked around both.
 

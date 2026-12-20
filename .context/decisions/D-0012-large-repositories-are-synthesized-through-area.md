@@ -15,7 +15,7 @@ recorded: 2026-12-20
 
 ## Decision
 
-When the scan proposes more than 30 units, it also groups them into areas by path prefix, at most 25 units each (`src/scan.mjs:523`, `src/scan.mjs:533`); both numbers are settings (`areas.after`, `areas.size`). A prefix with too many units is split one directory level down, and prefixes with fewer than three are pooled. Each area gets a doc in `areas/<id>.md` (`templates/area.md:1`), written by the `area` playbook from the module docs under it, carrying up their decision clues and open questions (`templates/area.md:28`). `ctx analyze` runs the areas as their own phase, between mapping and synthesis (`src/analyze.mjs:341`). With areas, the synthesis is told to read the area docs and to open a module doc only when a claim needs it (`src/playbooks.mjs:225`, `playbooks/synthesize.md:9`), and the decisions step reads the areas' clue sections.
+When the scan proposes more than 30 units, it also groups them into areas by path prefix, at most 25 units each (`src/scan.mjs:523`, `src/scan.mjs:533`); both numbers are settings (`areas.after`, `areas.size`). A prefix with too many units is split one directory level down, and prefixes with fewer than three are pooled. Each area gets a doc in `areas/<id>.md` (`templates/area.md:1`), written by the `area` playbook from the module docs under it, carrying up their decision clues and open questions (`templates/area.md:28`). `ctx analyze` runs the areas as their own phase, between mapping and synthesis (`src/analyze.mjs:346`). With areas, the synthesis is told to read the area docs and to open a module doc only when a claim needs it (`src/playbooks.mjs:225`, `playbooks/synthesize.md:9`), and the decisions step reads the areas' clue sections.
 
 ## Why
 
@@ -31,7 +31,7 @@ Source: decided by the implementing agent (Claude) on 2026-12-20, after the main
 - [code] `src/scan.mjs:533`: the grouping, and the rule that a leftover pool too small to be an area moves up a level.
 - [code] `test/scan.test.mjs:278`: every unit lands in exactly one area; splitting, pooling and chunking.
 - [code] `test/cli.test.mjs:233`: the areas phase end to end with the stub agent, and what the synthesis and decisions playbooks then say.
-- [absence] No run with a real agent on a repository large enough to have areas.
+- [run] Django without `tests/` and `docs/`, 2026-12-20: 17 area docs written by Sonnet from 149 module docs, and the synthesis, decisions and brief written from those; 169 sessions, no retries, no check errors (`README.md`, What it costs).
 
 ## Alternatives
 
