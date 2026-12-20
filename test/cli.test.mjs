@@ -230,6 +230,40 @@ test('analyze drives an agent through every phase and leaves a synced knowledge 
   assert.match(again.stdout, /steps\s+finalize\n/);
 });
 
+test('a repository with too many module docs for one session gets areas, summarized before the synthesis', () => {
+  const root = multiUnitRepo();
+  assert.equal(ctx(root, ['init', '--unit-tokens', '2000']).code, 0);
+  const cfgPath = path.join(root, '.context', 'config.json');
+  const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+  fs.writeFileSync(cfgPath, JSON.stringify({ ...cfg, areas: { after: 2, size: 2 } }, null, 2) + '\n');
+
+  const dry = ctx(root, ['analyze', '--agent-cmd', STUB_AGENT, '--dry-run']);
+  assert.equal(dry.code, 0, dry.stderr);
+  assert.match(dry.stdout, /steps\s+map → areas → synthesize → decisions → finalize/);
+  assert.match(dry.stdout, /areas\s+2 areas: 4 module docs are too many for one session/);
+  assert.match(dry.stdout, /agent runs\s+9 /);
+
+  const run = ctx(root, ['analyze', '--agent-cmd', STUB_AGENT, '--yes']);
+  assert.equal(run.code, 0, run.stdout + run.stderr);
+  for (const label of ['area _rest-01', 'area _rest-02']) assert.match(run.stdout, new RegExp(`✓ ${label}\\b`));
+  assert.match(run.stdout, /Memory is in sync with the code\./);
+  const log = calls(root).map((c) => c.playbook);
+  assert.deepEqual(log, ['map', 'map', 'map', 'map', 'area', 'area', 'synthesize', 'decisions', 'finalize'], 'every area is summarized after the mapping and before the synthesis');
+
+  const synth = ctx(root, ['playbook', 'synthesize']).stdout;
+  assert.match(synth, /\*\*Area docs\*\* — read all of them first/);
+  assert.ok(synth.includes('`.context/areas/_rest-01.md`'));
+  assert.ok(!/\*\*Module docs\*\* — read all of them/.test(synth), 'the synthesis is not told to read every module doc');
+  assert.match(ctx(root, ['playbook', 'decisions']).stdout, /sections of every area doc in `\.context\/areas\/`/);
+  const area = ctx(root, ['playbook', 'area', '_rest-01']).stdout;
+  assert.match(area, /summarize area `_rest-01`/);
+  assert.ok(area.includes('`.context/modules/_root.md`') && area.includes('`.context/modules/api.md`'));
+  assert.ok(!/\{\{[^}]*\}\}/.test(area), 'no unrendered placeholder');
+  assert.match(read(root, '.context/INDEX.md'), /## Areas[\s\S]*areas\/_rest-02\.md/);
+  assert.match(ctx(root, ['playbook', 'area', 'nope']).stderr, /no area "nope"\. Areas: _rest-01, _rest-02/);
+  assert.equal(ctx(root, ['check']).code, 0);
+});
+
 test('analyze stops at a failed unit, and a re-run resumes instead of starting over', () => {
   const root = multiUnitRepo();
   ctx(root, ['init', '--unit-tokens', '2000']);

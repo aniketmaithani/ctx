@@ -12,7 +12,7 @@ import { renderPlaybook } from './playbooks.mjs';
 import { computeStatus, renderStatus } from './status.mjs';
 import { exists, c, fmtTokens, plural, makeMatcher, CtxError, TOOL_ROOT } from './util.mjs';
 
-export const PHASES = ['map', 'synthesize', 'decisions', 'finalize'];
+export const PHASES = ['map', 'areas', 'synthesize', 'decisions', 'finalize'];
 const SYNTH_DOCS = ['overview.md', 'architecture.md', 'features.md', 'conventions.md', 'operations.md', 'harness.md', 'glossary.md', 'risks.md'];
 
 const HEADLESS = `You are running non-interactively: nobody can answer questions or approve anything. Make the best decision available, record what you could not settle where the instructions say unknowns go, and complete the task. Write only the files the instructions name, all of them inside .context/, and change nothing else. The ctx command named in the instructions is the tool that manages this knowledge base: run it wherever they say to. When you have finished, reply with a summary of at most five lines.`;
@@ -169,6 +169,7 @@ function numberOpt(value, name, fallback, { min, integer = false }) {
 /** The decisions phase is finished when it has consolidated the open questions: that is its last step. */
 const decisionsDone = (docs) => { const q = docs.get('open-questions.md'); return Boolean(q && !q.stub); };
 const synthPending = (docs) => SYNTH_DOCS.filter((f) => { const d = docs.get(f); return !d || d.stub; });
+const areaPending = (areas, docs) => areas.filter((a) => { const d = docs.get(a.doc); return !d || d.stub; });
 
 /**
  * Plan and run the headless analysis. Returns an exit code.
@@ -213,6 +214,8 @@ export async function runAnalyze(root, opts = {}) {
   const forced = Boolean(opts.only || opts.from);
   const plan = [];
   if (phases.includes('map') && todoUnits.length) plan.push('map');
+  let todoAreas = (scan.areas || []).filter((a) => forced || todoUnits.some((u) => a.units.includes(u.id)) || areaPending([a], docs).length);
+  if (phases.includes('areas') && todoAreas.length) plan.push('areas');
   if (phases.includes('synthesize') && (forced || fresh || synthPending(docs).length)) plan.push('synthesize');
   if (phases.includes('decisions') && (forced || fresh || !decisionsDone(docs))) plan.push('decisions');
   if (phases.includes('finalize')) plan.push('finalize');
@@ -230,7 +233,11 @@ export async function runAnalyze(root, opts = {}) {
   out(`  agent        ${adapter.label}${opts.model ? ` (${opts.model})` : ''}${mapAdapter !== adapter ? ` · mapping with ${opts.mapModel}` : ''}`);
   out(`  steps        ${plan.length ? plan.join(' → ') : 'nothing to do'}`);
   if (plan.includes('map')) out(`  map          ${plural(todoUnits.length, 'unit')}, ~${fmtTokens(mapTokens)} tokens of source to read, ${concurrency} at a time`);
-  out(`  agent runs   ${(plan.includes('map') ? todoUnits.length : 0) + plan.filter((p) => p !== 'map').length} (each is a separate session of your agent, billed to your account)`);
+  if (plan.includes('areas')) out(`  areas        ${plural(todoAreas.length, 'area')}: ${scan.units.length} module docs are too many for one session, so each area is summarized first`);
+  const mapSessions = plan.includes('map') ? todoUnits.length : 0;
+  const areaSessions = plan.includes('areas') ? todoAreas.length : 0;
+  const laterSessions = plan.filter((p) => p !== 'map' && p !== 'areas').length;
+  out(`  agent runs   ${mapSessions + areaSessions + laterSessions} (each is a separate session of your agent, billed to your account)`);
   if (secrets.length) {
     const how = adapter.guarded ? `${adapter.guarded} denied to the agent's Read, Grep and Glob tools by rule` : 'the agent is told never to open them';
     const gap = adapter.guarded && adapter.unguarded.length ? `; ${adapter.unguarded.length} not expressible as a rule, off-limits by instruction only` : '';
@@ -253,6 +260,7 @@ export async function runAnalyze(root, opts = {}) {
   if (fresh) out(c.dim(`scaffolded .context/ (${init.created.length} files)`));
   scan = init.scan;
   todoUnits = scan.units.filter((u) => unitTodo(u, docsNow()));
+  todoAreas = (scan.areas || []).filter((a) => forced || todoUnits.some((u) => a.units.includes(u.id)) || areaPending([a], docsNow()).length);
   const shim = writeShim(root);
   const preface = (a) => `${HEADLESS}${a.note ? ' ' + a.note : ''}\n\n`;
   const env = { ...process.env, PATH: `${shim.dir}${path.delimiter}${process.env.PATH || ''}`, CTX_CMD: ctxCmd };
@@ -280,6 +288,11 @@ export async function runAnalyze(root, opts = {}) {
       const results = await pool(todoUnits, concurrency, (u) => step(`map ${u.id}`, 'map', [u.id], () => { const d = docsNow().get(u.doc); return Boolean(d && !d.stub); }, mapAdapter));
       const bad = results.filter((r) => !r).length;
       if (bad) { out(c.red(`\n${plural(bad, 'unit')} could not be mapped. Run \`ctx analyze\` again to resume — finished units are skipped.`)); failed = true; break; }
+    } else if (phase === 'areas') {
+      out(c.bold(`areas — ${plural(todoAreas.length, 'area')}`));
+      const results = await pool(todoAreas, concurrency, (a) => step(`area ${a.id}`, 'area', [a.id], () => { const d = docsNow().get(a.doc); return Boolean(d && !d.stub); }));
+      const bad = results.filter((r) => !r).length;
+      if (bad) { out(c.red(`\n${plural(bad, 'area')} could not be summarized. Run \`ctx analyze\` again to resume — finished areas are skipped.`)); failed = true; break; }
     } else if (phase === 'synthesize') {
       const ok = await step('synthesize', 'synthesize', [], () => synthPending(docsNow()).length === 0);
       if (!ok) { failed = true; break; }
