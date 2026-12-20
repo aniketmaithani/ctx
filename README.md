@@ -213,17 +213,22 @@ area docs instead of every module doc.
 
 ## What it costs
 
-`ctx` itself never calls a model; the cost is the agent sessions it starts. One measured run, on
-[Express](examples/express/) (216 files, ~182k tokens of source, 6,186 commits), with
-`ctx analyze --model claude-sonnet-5-5 --map-model claude-haiku-5-5`: 11 sessions, 11.5 minutes, about **$2.95** at
-API list prices. The output is in [`examples/express/`](examples/express/), unedited.
+`ctx` itself never calls a model; the cost is the agent sessions it starts. Two measured runs, both with
+`ctx analyze --model claude-sonnet-5-5 --map-model claude-haiku-5-5`, at API list prices:
+
+| Repository | Source read | Sessions | Time | Cost |
+|---|---|---|---|---|
+| [Express](examples/express/) | 216 files, ~182k tokens | 11 | 11.5 minutes | **$2.95** |
+| Django, without `tests/` and `docs/` | ~3.9M tokens, 149 units in 17 areas | 169 | 2 h 34 min | **$42.72** |
+
+All 169 Django sessions produced their docs on the first attempt, `ctx check` found no errors, and nothing outside
+`.context/` was touched. The Express output is in [`examples/express/`](examples/express/), unedited.
 
 Cost grows with the size of the code: mapping reads every file once, and the later steps read the docs. `ctx init`
 prints the size before anything runs. `ctx analyze --dry-run --model <m> --map-model <m>` prints the plan with an
-estimate of the time and, for Claude models it knows, the cost, scaled from the Express run and given as a range
-(half to twice the figure). For Django (5,600 files, ~8.9M tokens) it estimates about 4.4 hours and $39–$155 with
-Sonnet and Haiku; leaving out `tests/` and `docs/` brings that to about 2 hours and $18–$71. `--budget <usd>` caps
-each session. Keeping the memory current afterwards is cheaper: a refresh re-reads only the docs whose code changed.
+estimate of the time and, for Claude models it knows, the cost, calibrated on those two runs and given as a range
+(half to twice the figure). For all of Django (~8.9M tokens, tests and docs included) it estimates about 5.3 hours and
+$44–$176. `--budget <usd>` caps each session. Keeping the memory current afterwards is cheaper: a refresh re-reads only the docs whose code changed.
 
 ## Limits
 
@@ -232,9 +237,9 @@ each session. Keeping the memory current afterwards is cheaper: a refresh re-rea
   loads it through `CLAUDE.local.md`, other agents have to be pointed at `.context/BRIEF.md` by hand.
 - `ctx setup` records where this folder is. If you move it, run `node bin/ctx.mjs setup` again from the new place.
 - A cited file that is renamed shows up as "file not found" in `ctx check`; renames are not followed.
-- An agent's first pass reads the whole repository. On Express that was about $3 (see [What it costs](#what-it-costs)).
-  Nothing larger has been run end to end: the area step that makes large repositories possible has been tested with
-  a stub agent only, and the estimates for them are extrapolations.
+- An agent's first pass reads the whole repository: about $3 for Express, $43 for most of Django (see
+  [What it costs](#what-it-costs)). The largest run so far is that Django one; beyond ~4M tokens of source the
+  estimate is an extrapolation.
 
 ## Development
 
