@@ -40,8 +40,8 @@ Build the memory (an agent does the reading)
   playbook <name> [args]     Print the instructions for an agent to follow. Names:
                              ${Object.keys(PLAYBOOKS).join(', ')}
       --concurrency <n>      (init) How many units the agent is told to map at a time (default 3)
-  analyze                    Run the whole thing headlessly: one agent session per unit, then synthesis,
-                             decisions and verification. Re-run to resume.
+  analyze                    Run the whole thing headlessly: one agent session per unit (and per area in a
+                             large repository), then synthesis, decisions and verification. Re-run to resume.
       --agent claude|codex   Which CLI to drive (default claude)
       --agent-cmd "<cmd>"    Any command that reads a prompt on stdin
       --model <name>         Model to pass to the agent
@@ -140,6 +140,15 @@ function cmdInit(root, args) {
   else if (r.created.length) print(`Knowledge base already existed — added ${plural(r.created.length, 'stub')} for new code: ${r.created.slice(0, 6).join(', ')}${r.created.length > 6 ? ', …' : ''}`);
   else print('Knowledge base already existed — rescanned; nothing new to scaffold.');
   if (r.excluded) print(c.dim('Local mode: .context/ and CLAUDE.local.md added to .git/info/exclude; AGENTS.md is left untouched.'));
+  if ((scan.areas || []).length) print(`${plural(scan.areas.length, 'area')}: too many module docs for one session to read, so the synthesis will read one summary per area instead.`);
+  if (t.tokens > LARGE_REPO_TOKENS) {
+    const byTop = {};
+    for (const u of scan.units) { const k = u.id.split('/')[0]; byTop[k] = (byTop[k] || 0) + u.tokens; }
+    const top = Object.entries(byTop).filter(([k]) => !k.startsWith('_')).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k}/ ~${fmtTokens(n)}`);
+    print('');
+    print(c.yellow(`Large repository: an agent would read ~${fmtTokens(t.tokens)} tokens of source.`) + ` \`${cmd} analyze --dry-run --model <model> --map-model <model>\` estimates the time and cost.`);
+    print(`  To leave parts out, list them in .contextignore and run \`${cmd} init\` again. Largest: ${top.join(', ')}.`);
+  }
   print('');
   const s = computeStatus(root);
   if (s && s.totals.stub === 0 && s.totals.docs > 0) {
@@ -148,7 +157,7 @@ function cmdInit(root, args) {
   }
   print('Next — have an agent read everything and write the memory:');
   print(`  in Claude Code or Codex, inside this repo:   ${c.cyan('/ctx init')}   ${c.dim(`(or say: run \`${cmd} playbook init\` and follow it)`)}`);
-  print(`  headless, from this terminal:                ${c.cyan(`${cmd} analyze`)}   ${c.dim(`(${plural(scan.units.length + 3, 'agent session')}, ~${fmtTokens(t.tokens)} tokens of source to read)`)}`);
+  print(`  headless, from this terminal:                ${c.cyan(`${cmd} analyze`)}   ${c.dim(`(${plural(scan.units.length + (scan.areas || []).length + 3, 'agent session')}, ~${fmtTokens(t.tokens)} tokens of source to read)`)}`);
   return 0;
 }
 
@@ -358,6 +367,9 @@ export async function main(argv) {
     throw e;
   }
 }
+
+/** Past this many tokens of source, `init` suggests estimating the cost and leaving parts out. */
+const LARGE_REPO_TOKENS = 2_000_000;
 
 function analyzeOpts(args) {
   return {

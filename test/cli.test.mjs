@@ -271,7 +271,7 @@ test('areas come and go with the partition, and stubs nobody wrote do not outliv
   const cfgPath = path.join(root, '.context', 'config.json');
   const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
   fs.writeFileSync(cfgPath, JSON.stringify({ ...cfg, areas: { after: 2, size: 2 } }, null, 2) + '\n');
-  ctx(root, ['init']);
+  assert.match(ctx(root, ['init']).stdout, /2 areas: too many module docs/);
   assert.equal(has(root, '.context/areas/_rest-01.md'), true);
 
   // jobs/ leaves the analysis; its unwritten stub goes, and so do the area stubs of the old grouping.
