@@ -18,7 +18,7 @@ It covers {{covers}}: {{module_count}} module docs.
 2. **Find the structure.** Which modules are the core of this area and which serve it; the flows that cross from one module to another; what the area exposes to the rest of the repository and what it needs from outside.
 3. **Write the doc**, section by section, following the guidance in the stub:
    - Citations: keep the `path:line` citations the module docs give for the claims you carry up, or cite the code yourself. A claim without a citation is a claim nobody can check.
-   - **Decision clues** and **Open questions**: carry up every one from the module docs, merging duplicates and naming the module doc each came from. The decisions phase reads these sections instead of the module docs, so a clue you drop is lost.
+   - **Decision clues**, **Risks** and **Open questions**: carry up every one from the module docs, merging duplicates and naming the module doc each came from. The synthesis writes `risks.md` and the decisions phase works from these sections instead of the module docs, so an item you drop is lost.
    - Delete each guide comment once its section is written, and the stub marker once the doc is done.
 4. **Check**: `{{ctx}} check {{doc_path}}` must report no errors.
 
@@ -28,4 +28,4 @@ Scale: about {{effort_lines}} lines. Write what the next reader needs; do not re
 
 - `{{ctx}} check {{doc_path}}` reports no errors, the stub marker is gone and `summary` is filled in.
 - Every module doc listed above appears in the "Parts" table.
-- Every decision clue and open question of those module docs is in this doc, or merged into one that is.
+- Every decision clue, risk and open question of those module docs is in this doc, or merged into one that is.

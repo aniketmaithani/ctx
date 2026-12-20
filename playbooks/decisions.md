@@ -57,7 +57,7 @@ Kinds: architecture · data · api · dependency · infra · testing · security
 
 ### 5 · Route what you could not explain
 
-A fact with no credible why belongs in `.context/open-questions.md`, phrased so that a maintainer can answer in one line, and naming who most likely knows (`git shortlog -sn HEAD -- <paths>`; without `HEAD` the command reads standard input and prints nothing). Carry over the "Open questions" sections of the module docs, merging duplicates and numbering the result Q-001, Q-002, …. Then remove the stub marker and the guide comment from `open-questions.md`: that is what marks this phase as finished. If there are genuinely no questions, say so in one line.
+A fact with no credible why belongs in `.context/open-questions.md`, phrased so that a maintainer can answer in one line, and naming who most likely knows (`git shortlog -sn HEAD -- <paths>`; without `HEAD` the command reads standard input and prints nothing). Carry over the "Open questions" sections of the docs listed under Inputs (the area docs, when the repository has them), merging duplicates and numbering the result Q-001, Q-002, …. Then remove the stub marker and the guide comment from `open-questions.md`: that is what marks this phase as finished. If there are genuinely no questions, say so in one line.
 
 ## Done when
 
