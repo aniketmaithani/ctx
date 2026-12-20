@@ -175,28 +175,33 @@ function numberOpt(value, name, fallback, { min, integer = false }) {
  * passed the 100k tokens above which it costs more. Models it does not know get no dollar figure.
  */
 const PRICES = {
-  haiku: { family: /haiku-5-5|^haiku$/, mapPerMSource: 6.0, read: 0.03, write: 0.6, out: 1.5 },
+  haiku: { family: /haiku-5-5|^haiku$/, mapPerMSource: 7.0, read: 0.03, write: 0.6, out: 1.5 },
   sonnet: { family: /sonnet-5-5|^sonnet$/, read: 0.10, write: 4, out: 10 },
   opus: { family: /opus-5-5|^opus$/, read: 0.20, write: 8, out: 20 },
   fable: { family: /fable-5-2|^fable$/, read: 0.20, write: 16, out: 40 },
 };
+// Calibrated on two measured runs: Express (182k tokens of source, 8 units, $2.95, 11.5 minutes) and Django without
+// tests/ and docs/ (3.88M tokens, 149 units, 17 areas, $42.72, 2h34m). Mapping costs Haiku $6.0 per million tokens of
+// source on Express and $7.4 on Django, and takes 1.9 and 2.6 minutes a session: the figures below sit between them.
+// The later sessions of a repository with areas read more and cost more, so each kind has its own figures.
 const MAP_RATIO = { read: 52.5, write: 4.9, out: 1.14 }; // tokens per token of source
-const LATER_SESSION = { read: 1.4e6, write: 79e3, out: 16e3 };
-const MINUTES = { map: 1.9, areas: 3, synthesize: 3, decisions: 2.5, finalize: 1 };
+const AREA_SESSION = { read: 0.52e6, write: 111e3, out: 12.7e3 };
+const LATER_SESSION = { small: { read: 1.4e6, write: 79e3, out: 16e3 }, large: { read: 2.37e6, write: 127e3, out: 29.2e3 } };
+const MINUTES = { map: 2.5, areas: 1.5, small: { synthesize: 3, decisions: 2.5, finalize: 1 }, large: { synthesize: 5.3, decisions: 3.9, finalize: 4.7 } };
 const priceOf = (model) => { if (!model) return null; for (const p of Object.values(PRICES)) if (p.family.test(String(model))) return p; return null; };
 
 export function estimateRun({ mapTokens, mapSessions, areaSessions, later = ['synthesize', 'decisions', 'finalize'], concurrency, model, mapModel }) {
-  const laterSessions = later.length;
+  const size = areaSessions > 0 ? 'large' : 'small';
   const mins = Math.ceil(mapSessions / concurrency) * MINUTES.map + Math.ceil(areaSessions / concurrency) * MINUTES.areas
-    + later.reduce((s, p) => s + (MINUTES[p] || MINUTES.synthesize), 0);
+    + later.reduce((s, p) => s + (MINUTES[size][p] || MINUTES[size].synthesize), 0);
   const main = priceOf(model);
   const mapper = priceOf(mapModel || model);
   let dollars = null;
   if (main && mapper) {
     const mapCost = mapper.mapPerMSource != null ? (mapTokens / 1e6) * mapper.mapPerMSource
       : (mapTokens * (MAP_RATIO.read * mapper.read + MAP_RATIO.write * mapper.write + MAP_RATIO.out * mapper.out)) / 1e6;
-    const laterCost = (areaSessions + laterSessions) * (LATER_SESSION.read * main.read + LATER_SESSION.write * main.write + LATER_SESSION.out * main.out) / 1e6;
-    dollars = mapCost + laterCost;
+    const session = (t) => (t.read * main.read + t.write * main.write + t.out * main.out) / 1e6;
+    dollars = mapCost + areaSessions * session(AREA_SESSION) + later.length * session(LATER_SESSION[size]);
   }
   return { minutes: mins, dollars };
 }

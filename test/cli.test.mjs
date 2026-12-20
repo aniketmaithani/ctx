@@ -298,10 +298,14 @@ test('areas come and go with the partition, and stubs nobody wrote do not outliv
 });
 
 test('the plan estimates the time, and the cost for models it knows', () => {
-  // The rates are calibrated on one measured run: Express, 182k tokens of source, 8 units, $2.95 and 11.5 minutes.
+  // The rates are calibrated on two measured runs: Express (182k tokens of source, 8 units, $2.95, 11.5 minutes) and
+  // Django without tests/ and docs/ (3.88M tokens, 149 units, 17 areas, $42.72, 154 minutes). Each must stay within 15%.
   const express = estimateRun({ mapTokens: 182_000, mapSessions: 8, areaSessions: 0, later: ['synthesize', 'decisions', 'finalize'], concurrency: 3, model: 'claude-sonnet-5-5', mapModel: 'claude-haiku-5-5' });
-  assert.ok(Math.abs(express.dollars - 2.95) < 0.1, `Express estimate ${express.dollars}`);
-  assert.ok(express.minutes > 8 && express.minutes < 20, `Express time ${express.minutes}`);
+  assert.ok(Math.abs(express.dollars / 2.95 - 1) < 0.15, `Express estimate ${express.dollars}`);
+  assert.ok(Math.abs(express.minutes / 11.5 - 1) < 0.3, `Express time ${express.minutes}`);
+  const django = estimateRun({ mapTokens: 3_875_315, mapSessions: 149, areaSessions: 17, concurrency: 3, model: 'claude-sonnet-5-5', mapModel: 'claude-haiku-5-5' });
+  assert.ok(Math.abs(django.dollars / 42.72 - 1) < 0.15, `Django estimate ${django.dollars}`);
+  assert.ok(Math.abs(django.minutes / 154 - 1) < 0.15, `Django time ${django.minutes}`);
   const withAreas = estimateRun({ mapTokens: 182_000, mapSessions: 8, areaSessions: 3, concurrency: 3, model: 'claude-sonnet-5-5', mapModel: 'claude-haiku-5-5' });
   assert.ok(withAreas.dollars > express.dollars && withAreas.minutes > express.minutes, 'area sessions add time and cost');
   const root = multiUnitRepo();
