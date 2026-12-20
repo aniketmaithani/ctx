@@ -27,7 +27,7 @@ export function assertProjectDir(root) {
 export function unitTitle(unit) {
   if (unit.id === '_root') return unit.covers.includes('**') ? 'Repository (all files)' : 'Repository root';
   if (unit.id.endsWith('/_rest')) return `${unit.id.slice(0, -'/_rest'.length)} (loose files and small directories)`;
-  if (/(^|\/)_pack-\d+$/.test(unit.id)) return `Small directories: ${unit.covers.map((g) => g.replace(/\/\*\*$/, '')).join(', ')}`;
+  if (/(^|\/)_pack-[^/]+$/.test(unit.id)) return `Small directories: ${unit.covers.map((g) => g.replace(/\/\*\*$/, '')).join(', ')}`;
   return unit.id;
 }
 

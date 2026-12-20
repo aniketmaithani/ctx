@@ -389,7 +389,7 @@ function collectHarness(root, files) {
  * Partition analyzable files into documentation units by directory, sized to be read in one sitting.
  * A directory that fits the budget is one unit; one that does not is split into its children, and its loose
  * files plus any tiny child directories become a `<dir>/_rest` unit (`_root` at the top level). Small sibling
- * directories (up to a quarter of the budget each) are packed together into `<dir>/_pack-NN` units, so that a
+ * directories (up to a quarter of the budget each) are packed together into `<dir>/_pack-<first>` units, so that a
  * large repository is not cut into hundreds of sessions that each read a few files.
  */
 export function partitionUnits(files, budget = DEFAULT_UNIT_TOKENS) {
@@ -476,11 +476,11 @@ export function partitionUnits(files, budget = DEFAULT_UNIT_TOKENS) {
       curTokens += d.tokens;
     }
     if (cur.length) packs.push(cur);
-    let n = 0;
     for (const pack of packs) {
       if (pack.length === 1) { visit(pack[0]); continue; }
-      n++;
-      push(`${node.path ? `${node.path}/` : ''}_pack-${String(n).padStart(2, '0')}`, pack.map((d) => `${d.path}/**`), pack.flatMap(collect), false);
+      // Named after the pack's first directory rather than numbered: adding a small directory elsewhere renames nothing.
+      const first = pack[0].path.slice(pack[0].path.lastIndexOf('/') + 1);
+      push(`${node.path ? `${node.path}/` : ''}_pack-${first}`, pack.map((d) => `${d.path}/**`), pack.flatMap(collect), false);
     }
     pushSized(node.path ? `${node.path}/_rest` : '_root', covers, rest);
   };
