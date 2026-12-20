@@ -299,7 +299,7 @@ test('areas come and go with the partition, and stubs nobody wrote do not outliv
 
 test('the plan estimates the time, and the cost for models it knows', () => {
   // The rates are calibrated on one measured run: Express, 182k tokens of source, 8 units, $2.95 and 11.5 minutes.
-  const express = estimateRun({ mapTokens: 182_000, mapSessions: 8, areaSessions: 0, laterSessions: 3, concurrency: 3, model: 'claude-sonnet-5-5', mapModel: 'claude-haiku-5-5' });
+  const express = estimateRun({ mapTokens: 182_000, mapSessions: 8, areaSessions: 0, later: ['synthesize', 'decisions', 'finalize'], concurrency: 3, model: 'claude-sonnet-5-5', mapModel: 'claude-haiku-5-5' });
   assert.ok(Math.abs(express.dollars - 2.95) < 0.1, `Express estimate ${express.dollars}`);
   assert.ok(express.minutes > 8 && express.minutes < 20, `Express time ${express.minutes}`);
   const withAreas = estimateRun({ mapTokens: 182_000, mapSessions: 8, areaSessions: 3, concurrency: 3, model: 'claude-sonnet-5-5', mapModel: 'claude-haiku-5-5' });
