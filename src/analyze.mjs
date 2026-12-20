@@ -166,6 +166,52 @@ function numberOpt(value, name, fallback, { min, integer = false }) {
   return n;
 }
 
+/**
+ * What a run is likely to cost, scaled from one measured run: Express (182k tokens of source, 8 units) with Sonnet 5.5,
+ * mapping with Haiku 5.5, came to $2.95 at API list prices on 2026-12-20, in 11.5 minutes. Per token of source read,
+ * a mapping session took about 57 tokens of input (92% of them cache reads) and wrote 1.1; every later session took
+ * about 1.5M tokens of input and wrote 16k. Prices are API list prices per million tokens on that date: input, 1-hour
+ * cache write, cache read, output. Haiku is listed at its effective rate on that run, where many mapping prompts
+ * passed the 100k tokens above which it costs more. Models it does not know get no dollar figure.
+ */
+const PRICES = {
+  haiku: { family: /haiku-5-5|^haiku$/, mapPerMSource: 6.0, read: 0.03, write: 0.6, out: 1.5 },
+  sonnet: { family: /sonnet-5-5|^sonnet$/, read: 0.10, write: 4, out: 10 },
+  opus: { family: /opus-5-5|^opus$/, read: 0.20, write: 8, out: 20 },
+  fable: { family: /fable-5-2|^fable$/, read: 0.20, write: 16, out: 40 },
+};
+const MAP_RATIO = { read: 52.5, write: 4.9, out: 1.14 }; // tokens per token of source
+const LATER_SESSION = { read: 1.4e6, write: 79e3, out: 16e3 };
+const MINUTES = { map: 1.9, areas: 3, synthesize: 3, decisions: 2.5, finalize: 1 };
+const priceOf = (model) => { if (!model) return null; for (const p of Object.values(PRICES)) if (p.family.test(String(model))) return p; return null; };
+
+export function estimateRun({ mapTokens, mapSessions, areaSessions, laterSessions, concurrency, model, mapModel }) {
+  const mins = Math.ceil(mapSessions / concurrency) * MINUTES.map + Math.ceil(areaSessions / concurrency) * MINUTES.areas
+    + laterSessions * MINUTES.synthesize;
+  const main = priceOf(model);
+  const mapper = priceOf(mapModel || model);
+  let dollars = null;
+  if (main && mapper) {
+    const mapCost = mapper.mapPerMSource != null ? (mapTokens / 1e6) * mapper.mapPerMSource
+      : (mapTokens * (MAP_RATIO.read * mapper.read + MAP_RATIO.write * mapper.write + MAP_RATIO.out * mapper.out)) / 1e6;
+    const later = (areaSessions + laterSessions) * (LATER_SESSION.read * main.read + LATER_SESSION.write * main.write + LATER_SESSION.out * main.out) / 1e6;
+    dollars = mapCost + later;
+  }
+  return { minutes: mins, dollars };
+}
+
+export function renderEstimate(est, { agent, model }) {
+  const hours = est.minutes >= 90 ? `~${(est.minutes / 60).toFixed(est.minutes >= 600 ? 0 : 1)} hours` : `~${Math.max(1, Math.round(est.minutes))} minutes`;
+  if (est.dollars == null) {
+    const why = agent !== 'claude' ? 'no dollar estimate for this agent' : model ? `no dollar estimate for model "${model}"` : 'pass --model (and --map-model) for a dollar estimate';
+    return `${hours}; ${why}`;
+  }
+  const lo = est.dollars * 0.5;
+  const hi = est.dollars * 2;
+  const fmt = (n) => (n < 10 ? `$${n.toFixed(2)}` : `$${Math.round(n)}`);
+  return `${hours}, ${fmt(lo)}–${fmt(hi)} at API list prices (scaled from one measured run; a subscription uses quota instead)`;
+}
+
 /** The decisions phase is finished when it has consolidated the open questions: that is its last step. */
 const decisionsDone = (docs) => { const q = docs.get('open-questions.md'); return Boolean(q && !q.stub); };
 const synthPending = (docs) => SYNTH_DOCS.filter((f) => { const d = docs.get(f); return !d || d.stub; });
@@ -238,6 +284,10 @@ export async function runAnalyze(root, opts = {}) {
   const areaSessions = plan.includes('areas') ? todoAreas.length : 0;
   const laterSessions = plan.filter((p) => p !== 'map' && p !== 'areas').length;
   out(`  agent runs   ${mapSessions + areaSessions + laterSessions} (each is a separate session of your agent, billed to your account)`);
+  if (plan.length) {
+    const est = estimateRun({ mapTokens: plan.includes('map') ? mapTokens : 0, mapSessions, areaSessions, laterSessions, concurrency, model: opts.agentCmd ? null : opts.model, mapModel: opts.agentCmd ? null : opts.mapModel });
+    out(`  estimate     ${renderEstimate(est, { agent: opts.agentCmd ? 'custom' : opts.agent || 'claude', model: opts.model })}`);
+  }
   if (secrets.length) {
     const how = adapter.guarded ? `${adapter.guarded} denied to the agent's Read, Grep and Glob tools by rule` : 'the agent is told never to open them';
     const gap = adapter.guarded && adapter.unguarded.length ? `; ${adapter.unguarded.length} not expressible as a rule, off-limits by instruction only` : '';

@@ -53,7 +53,7 @@ Build the memory (an agent does the reading)
       --budget <usd>         Per-session spend cap (claude only)
       --timeout <minutes>    Per-session limit (default 45)
       --retries <n>          Extra attempts for a session that did not produce its docs (default 1)
-      --dry-run              Show the plan and stop; writes nothing
+      --dry-run              Show the plan, with a time and cost estimate, and stop; writes nothing
       --yes                  Do not ask before starting
 
 Use the memory

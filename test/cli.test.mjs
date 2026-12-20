@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { makeAdapter } from '../src/analyze.mjs';
+import { makeAdapter, estimateRun } from '../src/analyze.mjs';
 import { makeFixture, fillKb, ctx, write, read, has, tmpDir, CLEAN_PATH, STUB_AGENT, TOOL } from './helpers.mjs';
 
 /** How ctx spells its own script in instructions: quoted when the path contains whitespace. */
@@ -282,6 +282,20 @@ test('areas come and go with the partition, and stubs nobody wrote do not outliv
   assert.equal(has(root, '.context/areas/_rest-01.md'), false);
   assert.equal(has(root, '.context/modules/api.md'), true);
   assert.equal(ctx(root, ['check']).code, 0);
+});
+
+test('the plan estimates the time, and the cost for models it knows', () => {
+  // The rates are calibrated on one measured run: Express, 182k tokens of source, 8 units, $2.95 and 11.5 minutes.
+  const express = estimateRun({ mapTokens: 182_000, mapSessions: 8, areaSessions: 0, laterSessions: 3, concurrency: 3, model: 'claude-sonnet-5-5', mapModel: 'claude-haiku-5-5' });
+  assert.ok(Math.abs(express.dollars - 2.95) < 0.1, `Express estimate ${express.dollars}`);
+  assert.ok(express.minutes > 8 && express.minutes < 20, `Express time ${express.minutes}`);
+  const root = multiUnitRepo();
+  const known = ctx(root, ['analyze', '--agent', 'claude', '--model', 'claude-sonnet-5-5', '--map-model', 'claude-haiku-5-5', '--dry-run']);
+  assert.match(known.stdout, /estimate\s+~\d+ minutes, \$\d+\.\d\d–\$\d+\.\d\d at API list prices \(scaled from one measured run/);
+  assert.match(ctx(root, ['analyze', '--agent', 'claude', '--model', 'opus', '--dry-run']).stdout, /estimate\s+~\d+ minutes, \$/);
+  assert.match(ctx(root, ['analyze', '--agent', 'claude', '--model', 'mystery-1', '--dry-run']).stdout, /estimate\s+~\d+ minutes; no dollar estimate for model "mystery-1"/);
+  assert.match(ctx(root, ['analyze', '--agent', 'claude', '--dry-run']).stdout, /pass --model \(and --map-model\) for a dollar estimate/);
+  assert.match(ctx(root, ['analyze', '--agent-cmd', STUB_AGENT, '--dry-run']).stdout, /no dollar estimate for this agent/);
 });
 
 test('analyze stops at a failed unit, and a re-run resumes instead of starting over', () => {
