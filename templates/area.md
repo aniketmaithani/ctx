@@ -15,7 +15,7 @@ Module docs in this area:
 {{modules}}
 
 ## Parts
-<!-- guide: One row per module doc: what that part does, in a line. Group or order the rows so the structure shows. -->
+<!-- guide: One row per module doc, named by its full path (`.context/modules/…`): what that part does, in a line. Group or order the rows so the structure shows. -->
 | Module doc | What it is |
 |---|---|
 

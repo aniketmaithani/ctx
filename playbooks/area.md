@@ -18,7 +18,7 @@ It covers {{covers}}: {{module_count}} module docs.
 2. **Find the structure.** Which modules are the core of this area and which serve it; the flows that cross from one module to another; what the area exposes to the rest of the repository and what it needs from outside.
 3. **Write the doc**, section by section, following the guidance in the stub:
    - Citations: keep the `path:line` citations the module docs give for the claims you carry up, or cite the code yourself. A claim without a citation is a claim nobody can check.
-   - **Decision clues**, **Risks** and **Open questions**: carry up every one from the module docs, merging duplicates and naming the module doc each came from. The synthesis writes `risks.md` and the decisions phase works from these sections instead of the module docs, so an item you drop is lost.
+   - **Decision clues**, **Risks** and **Open questions**: carry up every one from the module docs, merging duplicates and naming the module doc each came from by its full path, as listed above (`.context/modules/…`): `ctx check` reads a shortened path such as `backends/base.md` as a citation of a file that does not exist. The synthesis writes `risks.md` and the decisions phase works from these sections instead of the module docs, so an item you drop is lost.
    - Delete each guide comment once its section is written, and the stub marker once the doc is done.
 4. **Check**: `{{ctx}} check {{doc_path}}` must report no errors.
 
