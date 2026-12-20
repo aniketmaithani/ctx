@@ -302,6 +302,8 @@ test('the plan estimates the time, and the cost for models it knows', () => {
   const express = estimateRun({ mapTokens: 182_000, mapSessions: 8, areaSessions: 0, laterSessions: 3, concurrency: 3, model: 'claude-sonnet-5-5', mapModel: 'claude-haiku-5-5' });
   assert.ok(Math.abs(express.dollars - 2.95) < 0.1, `Express estimate ${express.dollars}`);
   assert.ok(express.minutes > 8 && express.minutes < 20, `Express time ${express.minutes}`);
+  const withAreas = estimateRun({ mapTokens: 182_000, mapSessions: 8, areaSessions: 3, concurrency: 3, model: 'claude-sonnet-5-5', mapModel: 'claude-haiku-5-5' });
+  assert.ok(withAreas.dollars > express.dollars && withAreas.minutes > express.minutes, 'area sessions add time and cost');
   const root = multiUnitRepo();
   const known = ctx(root, ['analyze', '--agent', 'claude', '--model', 'claude-sonnet-5-5', '--map-model', 'claude-haiku-5-5', '--dry-run']);
   assert.match(known.stdout, /estimate\s+~\d+ minutes, \$\d+\.\d\d–\$\d+\.\d\d at API list prices \(scaled from one measured run/);

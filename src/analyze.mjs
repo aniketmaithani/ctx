@@ -185,9 +185,10 @@ const LATER_SESSION = { read: 1.4e6, write: 79e3, out: 16e3 };
 const MINUTES = { map: 1.9, areas: 3, synthesize: 3, decisions: 2.5, finalize: 1 };
 const priceOf = (model) => { if (!model) return null; for (const p of Object.values(PRICES)) if (p.family.test(String(model))) return p; return null; };
 
-export function estimateRun({ mapTokens, mapSessions, areaSessions, laterSessions, concurrency, model, mapModel }) {
+export function estimateRun({ mapTokens, mapSessions, areaSessions, later = ['synthesize', 'decisions', 'finalize'], concurrency, model, mapModel }) {
+  const laterSessions = later.length;
   const mins = Math.ceil(mapSessions / concurrency) * MINUTES.map + Math.ceil(areaSessions / concurrency) * MINUTES.areas
-    + laterSessions * MINUTES.synthesize;
+    + later.reduce((s, p) => s + (MINUTES[p] || MINUTES.synthesize), 0);
   const main = priceOf(model);
   const mapper = priceOf(mapModel || model);
   let dollars = null;
@@ -285,7 +286,7 @@ export async function runAnalyze(root, opts = {}) {
   const laterSessions = plan.filter((p) => p !== 'map' && p !== 'areas').length;
   out(`  agent runs   ${mapSessions + areaSessions + laterSessions} (each is a separate session of your agent, billed to your account)`);
   if (plan.length) {
-    const est = estimateRun({ mapTokens: plan.includes('map') ? mapTokens : 0, mapSessions, areaSessions, laterSessions, concurrency, model: opts.agentCmd ? null : opts.model, mapModel: opts.agentCmd ? null : opts.mapModel });
+    const est = estimateRun({ mapTokens: plan.includes('map') ? mapTokens : 0, mapSessions, areaSessions, later: plan.filter((p) => p !== 'map' && p !== 'areas'), concurrency, model: opts.agentCmd ? null : opts.model, mapModel: opts.agentCmd ? null : opts.mapModel });
     out(`  estimate     ${renderEstimate(est, { agent: opts.agentCmd ? 'custom' : opts.agent || 'claude', model: opts.model })}`);
   }
   if (secrets.length) {
