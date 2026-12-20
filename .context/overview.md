@@ -17,10 +17,10 @@ For engineers: a command-line tool in plain Node, ES modules, no dependencies (`
 |---|---|---|
 | A developer setting it up | `node bin/ctx.mjs setup` installs a launcher and the `/ctx` skill | `src/setup.mjs:35` |
 | A developer in a repository | `ctx init` scans, scaffolds `.context/` and prints what to do next | `src/cli.mjs:114` |
-| A coding agent in a session | `/ctx init` or `ctx playbook <name>`: follow the printed playbook, write docs and decision records | `src/playbooks.mjs:116` |
-| A developer who wants it unattended | `ctx analyze` plans the phases, asks once, then runs one agent session per step | `src/analyze.mjs:177` |
+| A coding agent in a session | `/ctx init` or `ctx playbook <name>`: follow the printed playbook, write docs and decision records | `src/playbooks.mjs:133` |
+| A developer who wants it unattended | `ctx analyze` plans the phases, asks once, then runs one agent session per step | `src/analyze.mjs:225` |
 | Any agent, in every session | reads the brief from the block that `ctx sync` keeps in `AGENTS.md` / `CLAUDE.md` | `src/bridge.mjs:93` |
-| Anyone, after the code changed | `ctx status`, `ctx relocate`, `ctx check`, `ctx sync` | `src/status.mjs:46`, `src/cli.mjs:236`, `src/check.mjs:43`, `src/sync.mjs:144` |
+| Anyone, after the code changed | `ctx status`, `ctx relocate`, `ctx check`, `ctx sync` | `src/status.mjs:46`, `src/cli.mjs:245`, `src/check.mjs:43`, `src/sync.mjs:150` |
 | An agent about to edit a file | `ctx about <path>`: the docs and decisions that govern it | `src/decisions.mjs:82` |
 
 ## Core concepts

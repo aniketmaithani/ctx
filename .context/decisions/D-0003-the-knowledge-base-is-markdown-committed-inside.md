@@ -15,7 +15,7 @@ recorded: 2026-12-20
 
 ## Decision
 
-The memory lives in `.context/` at the repository root (`src/files.mjs:7`): the brief, ten topical docs (`src/kb.mjs:11`), one doc per unit under `modules/`, one file per decision under `decisions/`. Each is markdown with a flat frontmatter header. What `ctx sync` records sits beside them as JSON (`state.json`, `anchors.json`), with `config.json`. Only `.context/.cache/` is ignored (`src/init.mjs:56`). `ctx init --local` is the exception for repositories where the folder cannot be committed: it lists `.context/` in `.git/info/exclude` (`src/init.mjs:74`).
+The memory lives in `.context/` at the repository root (`src/files.mjs:7`): the brief, ten topical docs (`src/kb.mjs:11`), one doc per unit under `modules/`, one file per decision under `decisions/`. Each is markdown with a flat frontmatter header. What `ctx sync` records sits beside them as JSON (`state.json`, `anchors.json`), with `config.json`. Only `.context/.cache/` is ignored (`src/init.mjs:100`). `ctx init --local` is the exception for repositories where the folder cannot be committed: it lists `.context/` in `.git/info/exclude` (`src/init.mjs:126`).
 
 ## Why
 
@@ -27,9 +27,9 @@ Source: decided by the implementing agent (Claude) while building v0.1 on 2026-1
 
 ## Evidence
 
-- [code] `src/kb.mjs:98`: the whole document model is "read every `.md` under `.context/` and parse its frontmatter".
+- [code] `src/kb.mjs:99`: the whole document model is "read every `.md` under `.context/` and parse its frontmatter".
 - [code] `src/bridge.mjs:26`: the fallback every agent is given.
-- [code] `src/init.mjs:56`: the one ignore rule the scaffold writes.
+- [code] `src/init.mjs:100`: the one ignore rule the scaffold writes.
 
 ## Alternatives
 

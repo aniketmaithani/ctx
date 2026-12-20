@@ -18,7 +18,7 @@ If the `ctx` command is unavailable, the knowledge base is plain markdown: read 
 
 - Node 18 or later, ES modules (`.mjs`), **no dependencies** (D-0001)
 - No build step, no linter, no type checker; CI runs the tests on Ubuntu and macOS, Node 18 to 24
-- Tests: `node:test`, 105 tests in `test/`, with a fixture git repository and a stub agent
+- Tests: `node:test`, 110 tests in `test/`, with a fixture git repository and a stub agent
 - Optional at run time: `git` (for history), `claude` or `codex` (for `ctx analyze` only)
 - macOS and Linux; the launchers are `sh` scripts. MIT license
 
@@ -44,27 +44,30 @@ If the `ctx` command is unavailable, the knowledge base is plain markdown: read 
 
 ### How it fits together
 
-`bin/ctx.mjs` checks the Node version and loads `src/cli.mjs`, which finds the repository root and dispatches (`src/cli.mjs:296`). Every command reads the target repository through one pass in `src/files.mjs`, which classifies before it reads and never opens secrets, and reads the knowledge base through `src/kb.mjs`. `scan.mjs` and `signals.mjs` produce the inventory, the units and the decision clues. `init.mjs` scaffolds stubs from `templates/`; `playbooks.mjs` fills the texts in `playbooks/` with those facts; an agent writes the docs. `check.mjs` validates them, `citations.mjs` fingerprints every cited line, `sync.mjs` stamps digests into `state.json` and rewrites the block in `AGENTS.md`, and `status.mjs` compares all of it with the working tree. `analyze.mjs` runs the same playbooks through the `claude` or `codex` CLI, one session per step.
+`bin/ctx.mjs` checks the Node version and loads `src/cli.mjs`, which finds the repository root and dispatches (`src/cli.mjs:305`). Every command reads the target repository through one pass in `src/files.mjs`, which classifies before it reads and never opens secrets, and reads the knowledge base through `src/kb.mjs`. `scan.mjs` and `signals.mjs` produce the inventory, the units and the decision clues. `init.mjs` scaffolds stubs from `templates/`; `playbooks.mjs` fills the texts in `playbooks/` with those facts; an agent writes the docs. `check.mjs` validates them, `citations.mjs` fingerprints every cited line, `sync.mjs` stamps digests into `state.json` and rewrites the block in `AGENTS.md`, and `status.mjs` compares all of it with the working tree. `analyze.mjs` runs the same playbooks through the `claude` or `codex` CLI, one session per step.
 
 ### Rules
 
 1. **No dependencies, and nothing newer than Node 18.12**: no `fs.globSync`, recursive `readdirSync`, `Object.groupBy`, `toSorted` or `import.meta.dirname`. (D-0001)
 2. **No model calls and no instruction prose in `src/`.** Text for agents goes in `playbooks/` and `templates/`; `src/` supplies facts and judges results. (D-0002)
 3. **Never open a file from a raw listing.** Repository files go through `indexFiles`, which classifies before it reads; a file named like a secret is never read. (D-0008)
-4. **Never overwrite a doc that exists**, and write nothing outside `.context/` and the managed block (`src/init.mjs:34`, D-0009).
+4. **Never overwrite a doc that exists**, and write nothing outside `.context/` and the managed block (`src/init.mjs:61`, D-0009).
 5. **`ctx sync` keeps refusing** a knowledge base that fails check, or whose cited code changed and was not re-read. Add no path around it. (D-0005, D-0007)
 6. **Never renumber a citation inside a sentence that was edited after its fingerprint was taken.** (D-0007)
 7. **A written module doc keeps its unit id**, whatever the partition would now propose. (D-0010)
-8. **A user's mistake is a `CtxError` whose message says what to do.** Commands return an exit code; they do not call `process.exit()`. (`conventions.md`)
-9. **A change of behaviour comes with a test named as a sentence**, and with the README, `HELP`, the skill's table and the affected playbook updated together: they are kept in step by hand. (`conventions.md`)
-10. **Paths are repository-relative with forward slashes**, in every data structure and every file. (`conventions.md`)
+8. **Past 30 units, the synthesis reads area docs, not every module doc.** A change to what later steps need from module docs must reach `templates/area.md` and `playbooks/area.md` too. (D-0012)
+9. **A user's mistake is a `CtxError` whose message says what to do.** Commands return an exit code; they do not call `process.exit()`. (`conventions.md`)
+10. **A change of behaviour comes with a test named as a sentence**, and with the README, `HELP`, the skill's table and the affected playbook updated together: they are kept in step by hand. (`conventions.md`)
+11. **Paths are repository-relative with forward slashes**, in every data structure and every file. (`conventions.md`)
 
-All eleven decisions are `accepted` on the word of the agent that built the tool. The maintainer has not reviewed them (`open-questions.md`, Q-003).
+All twelve decisions are `accepted` on the word of the agent that built the tool. The maintainer has not reviewed them (`open-questions.md`, Q-003).
 
 ### Watch out
 
-- **Printing a playbook can write.** `init` and `refresh` rescan and scaffold; `map` creates a stub, and re-points moved citations in a doc that is being revised (`src/playbooks.mjs:155`).
-- **A refused sync has already rewritten the numbers of moved citations** (`src/sync.mjs:145`).
+- **Large repositories have never been analysed end to end.** The areas step is tested with the stub agent only; the estimate in `ctx analyze --dry-run` is scaled from one run on Express.
+
+- **Printing a playbook can write.** `init` and `refresh` rescan and scaffold; `map` creates a stub, and re-points moved citations in a doc that is being revised (`src/playbooks.mjs:173`).
+- **A refused sync has already rewritten the numbers of moved citations** (`src/sync.mjs:151`).
 - **Run `ctx relocate` before correcting a line number by hand**, not after.
 - **The stub marker counts only on a line of its own.** A doc about `ctx` may mention it in running text only (`src/kb.mjs:43`).
 - **`src/` is one unit although it is over the budget**, because its doc is written. Its playbook says "larger than one sitting".

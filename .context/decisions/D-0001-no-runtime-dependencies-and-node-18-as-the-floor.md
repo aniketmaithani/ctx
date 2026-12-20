@@ -29,7 +29,7 @@ Source: decided by the implementing agent (Claude) while building v0.1 on 2026-1
 
 - [code] `package.json:16-17`: the engines field; the file has no `dependencies` or `devDependencies` key.
 - [code] `src/util.mjs:313`, `src/util.mjs:82`, `src/util.mjs:208`: the in-house replacements.
-- [history] 2026-12-20: Node 8.17 cannot parse the entry script's dynamic `import()` and fails with a syntax error before the version message; anything from the first Node that parses it up to 17 gets the message. A test runs the check with a faked version number (`test/cli.test.mjs:415`).
+- [history] 2026-12-20: Node 8.17 cannot parse the entry script's dynamic `import()` and fails with a syntax error before the version message; anything from the first Node that parses it up to 17 gets the message. A test runs the check with a faked version number (`test/cli.test.mjs:498`).
 - [absence] Searched `src/`, `bin/` and `test/` for an import that starts with neither `node:` nor `./` or `../`: none.
 
 ## Alternatives

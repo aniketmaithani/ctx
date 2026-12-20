@@ -20,3 +20,11 @@ Who: Claude (Fable 5.2, in Claude Code), the same agent that wrote `ctx`, workin
 - **What documenting itself exposed in the tool, all fixed and tested the same day**: a unit that outgrew the budget lost its id and its doc (now a written doc keeps its unit, D-0010); `ctx relocate` was about to move a hand-corrected citation onto the wrong line (now a citation inside an edited sentence is flagged and never renumbered, D-0007); the cached decision clues survived a change of files; `relocate --verified <doc>` rewrote numbers in docs that were not named; an old Node was promised a message it could not print.
 - **One manual repair**: the records of `bin/ctx.mjs` under `modules/_root.md` were deleted from `anchors.json` by hand before relocating, because they predated sentence fingerprints and would have renumbered corrected citations.
 - **Still uncertain**: nobody but the author has read any of this; the Codex and `--agent-cmd` paths of `ctx analyze` have never driven a real agent; everything ran on one macOS machine (`risks.md`).
+
+## 2026-12-20 — large repositories, by the agent that built the tool
+Who: Claude, at the maintainer's request, after a scale test on Django (7,109 files, 35,209 commits) showed that the synthesis could not read 563 module docs.
+
+- **Code**: areas (D-0012), small sibling directories packed into shared units (D-0010, reason 5), unwritten stubs removed when the partition drops them, a time and cost estimate in the analyze plan, a hint from `init` on large repositories.
+- **Docs**: the five module docs were revised by three Sonnet agents following `ctx playbook map`, in parallel; the topical docs, the brief and D-0010 to D-0012 by hand. The license and CI were added earlier the same day (Q-001, Q-005).
+- **Still uncertain**: no real agent has written an area doc (Q-018). The cost figures are extrapolated from one run on Express.
+

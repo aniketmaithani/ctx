@@ -15,7 +15,7 @@ recorded: 2026-12-20
 
 ## Decision
 
-A doc declares the code it describes: `covers` globs, or `affects` on a decision. At sync a digest of those files' contents is stored per doc in `.context/state.json` (`src/kb.mjs:150`, `src/sync.mjs:164`). `ctx status` recomputes it, and a different digest makes the doc `stale`. A doc that declares nothing but summarizes the whole repository (the brief, the overview, the architecture) goes to `review` on any change (`src/kb.mjs:143`). A doc whose own text changed since its stamp is `unsynced` (`src/status.mjs:77`).
+A doc declares the code it describes: `covers` globs, or `affects` on a decision. At sync a digest of those files' contents is stored per doc in `.context/state.json` (`src/kb.mjs:151`, `src/sync.mjs:170`). `ctx status` recomputes it, and a different digest makes the doc `stale`. A doc that declares nothing but summarizes the whole repository (the brief, the overview, the architecture) goes to `review` on any change (`src/kb.mjs:144`). A doc whose own text changed since its stamp is `unsynced` (`src/status.mjs:77`).
 
 ## Why
 
@@ -27,9 +27,9 @@ Source: decided by the implementing agent (Claude) while building v0.1 on 2026-1
 
 ## Evidence
 
-- [code] `src/kb.mjs:139`: the three cases.
+- [code] `src/kb.mjs:140`: the three cases.
 - [code] `src/status.mjs:13`: naming the files that changed, from the local baseline when there is one, otherwise from git.
-- [code] `src/sync.mjs:167`: a sync normally runs before the commit that contains it, so the files that were uncommitted at that moment are recorded; without them a clone would misread the synced commit.
+- [code] `src/sync.mjs:173`: a sync normally runs before the commit that contains it, so the files that were uncommitted at that moment are recorded; without them a clone would misread the synced commit.
 - [code] `src/files.mjs:323`: `AGENTS.md` and `CLAUDE.md` are hashed without the block that sync itself writes, so syncing does not make anything stale.
 
 ## Alternatives
@@ -42,4 +42,4 @@ Source: decided by the implementing agent (Claude) while building v0.1 on 2026-1
 
 - A module doc must declare `covers`; the scaffold sets it from the unit. A decision without `affects` can never be flagged, and `ctx check` warns about it.
 - After any edit to a doc, `ctx sync` has to run, or the doc shows as `unsynced`.
-- Stamping a doc whose code changed while its text did not is an assertion that it still holds. Sync says so out loud (`src/sync.mjs:163`).
+- Stamping a doc whose code changed while its text did not is an assertion that it still holds. Sync says so out loud (`src/sync.mjs:169`).

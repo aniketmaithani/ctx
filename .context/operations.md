@@ -58,8 +58,8 @@ There is no build step: the launcher runs the source in place. There is no relea
 
 | Name | Purpose | Read in | Required |
 |---|---|---|---|
-| `CTX_CMD` | How playbooks spell the `ctx` command. `ctx analyze` sets it for its agents | `src/playbooks.mjs:26` | no |
-| `CTX_DEBUG` | Print a stack trace instead of a one-line error | `bin/ctx.mjs:12` | no |
+| `CTX_CMD` | How playbooks spell the `ctx` command. `ctx analyze` sets it for its agents | `src/playbooks.mjs:27` | no |
+| `CTX_DEBUG` | Print a stack trace instead of a one-line error | `bin/ctx.mjs:15` | no |
 | `NO_COLOR` | Turn colour off; it is off anyway when stdout is not a terminal | `src/util.mjs:338` | no |
 | `PATH` | To find `ctx`, `claude`, `codex` and `git` | `src/setup.mjs:20` | yes |
 

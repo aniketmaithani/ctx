@@ -15,7 +15,7 @@ recorded: 2026-12-20
 
 ## Decision
 
-Beyond its text, a decision record carries a `status` (`src/kb.mjs:24`), a `confidence` (`src/kb.mjs:27`) and an `origin` (`src/kb.mjs:28`). An `inferred` record is a hypothesis reconstructed from evidence. `confirmed` (a person verified it) and `accepted` (written down when it was made) are binding (`src/kb.mjs:26`). Confidence grades the *why*, not the fact, and `high` is reserved for a reason that a commit message, comment or document states (`playbooks/decisions.md:43`). `ctx check` enforces the shape: a written inferred record needs a confidence (`src/check.mjs:107`), and `high` with nothing cited is an error (`src/check.mjs:181`).
+Beyond its text, a decision record carries a `status` (`src/kb.mjs:24`), a `confidence` (`src/kb.mjs:27`) and an `origin` (`src/kb.mjs:28`). An `inferred` record is a hypothesis reconstructed from evidence. `confirmed` (a person verified it) and `accepted` (written down when it was made) are binding (`src/kb.mjs:26`). Confidence grades the *why*, not the fact, and `high` is reserved for a reason that a commit message, comment or document states (`playbooks/decisions.md:43`). `ctx check` enforces the shape: a written inferred record needs a confidence (`src/check.mjs:111`), and `high` with nothing cited is an error (`src/check.mjs:185`).
 
 ## Why
 

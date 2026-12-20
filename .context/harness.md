@@ -30,7 +30,7 @@ Nothing beyond Node and one CI workflow, which runs `npm test` on Ubuntu and mac
 
 ## What an agent can verify by itself
 
-- **`npm test`**: about 20 seconds, 105 tests. `node test/<area>.test.mjs` runs one file and lists each test; `node --test-name-pattern="<words>" test/<area>.test.mjs` runs the tests whose name matches.
+- **`npm test`**: about 20 seconds, 110 tests. `node test/<area>.test.mjs` runs one file and lists each test; `node --test-name-pattern="<words>" test/<area>.test.mjs` runs the tests whose name matches.
 - **A real run on scratch data**: `node bin/ctx.mjs --root <copy of some repository> init`, then `status`, `check`, `playbook map <unit>`. Nothing outside that copy is written. On a clone of Express (216 files, 6,186 commits) `init` takes about a second.
 - **Another Node version**: prefix `PATH` with that version's `bin` directory.
 - **The knowledge base itself**: `ctx check`, `ctx status`.

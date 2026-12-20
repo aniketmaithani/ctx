@@ -15,7 +15,7 @@ recorded: 2026-12-20
 
 ## Decision
 
-`ctx` contains no model call. It inventories the repository, mines its history, tracks freshness, validates citations and renders instructions. An agent does the reading and the writing by running `ctx playbook <name>` and following the output (`src/playbooks.mjs:116`). The playbooks are files in the tool (`playbooks/*.md`, named in `src/playbooks.mjs:12`), rendered at call time with the facts of the repository in front of them; none of their text is copied into the target repository. The installed skill is a routing table that says so (`skill/ctx/SKILL.md:11`). The headless driver feeds the same playbooks to the agent's own command line (`src/analyze.mjs:264`).
+`ctx` contains no model call. It inventories the repository, mines its history, tracks freshness, validates citations and renders instructions. An agent does the reading and the writing by running `ctx playbook <name>` and following the output (`src/playbooks.mjs:133`). The playbooks are files in the tool (`playbooks/*.md`, named in `src/playbooks.mjs:12`), rendered at call time with the facts of the repository in front of them; none of their text is copied into the target repository. The installed skill is a routing table that says so (`skill/ctx/SKILL.md:11`). The headless driver feeds the same playbooks to the agent's own command line (`src/analyze.mjs:323`).
 
 ## Why
 
@@ -28,7 +28,7 @@ Source: decided by the implementing agent (Claude) while building v0.1 on 2026-1
 
 ## Evidence
 
-- [code] `src/playbooks.mjs:38`: the shared ground rules are spliced into each playbook when it is rendered.
+- [code] `src/playbooks.mjs:39`: the shared ground rules are spliced into each playbook when it is rendered.
 - [code] `src/util.mjs:289`: a placeholder with no value throws, so a playbook cannot silently lose a fact.
 - [code] `src/analyze.mjs:47`: the only agent-specific code, three adapters that build a command line.
 - [absence] Searched `src/` for `fetch(`, `http.request` and `api.anthropic`: none. The tool makes no network request.

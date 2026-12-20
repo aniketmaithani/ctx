@@ -15,7 +15,7 @@ recorded: 2026-12-20
 
 ## Decision
 
-At sync, every `path:line` and `path:a-b` citation in a live doc is fingerprinted into `.context/anchors.json` (`src/sync.mjs:173`): a hash of the line, and a hash of the line with its two neighbours; for a range, both ends and the body (`src/citations.mjs:118`, `src/citations.mjs:121`). From then on each citation is where it was, has moved, or has changed (`src/citations.mjs:127`). Moved citations are renumbered in the docs by `ctx relocate`, and by sync itself before it does anything else (`src/sync.mjs:145`). Changed ones keep their old fingerprint and stop a sync (`src/sync.mjs:149`) until someone vouches for them: `ctx relocate --verified <doc>` for one doc (`src/citations.mjs:318`), `ctx sync --verified` for all.
+At sync, every `path:line` and `path:a-b` citation in a live doc is fingerprinted into `.context/anchors.json` (`src/sync.mjs:179`): a hash of the line, and a hash of the line with its two neighbours; for a range, both ends and the body (`src/citations.mjs:118`, `src/citations.mjs:121`). From then on each citation is where it was, has moved, or has changed (`src/citations.mjs:127`). Moved citations are renumbered in the docs by `ctx relocate`, and by sync itself before it does anything else (`src/sync.mjs:151`). Changed ones keep their old fingerprint and stop a sync (`src/sync.mjs:155`) until someone vouches for them: `ctx relocate --verified <doc>` for one doc (`src/citations.mjs:318`), `ctx sync --verified` for all.
 
 Each record also carries a fingerprint of every doc line that cites the code (`src/citations.mjs:166`). A number is rewritten only inside a sentence nobody has edited since the record was taken. A citation that disagrees with its record inside an edited sentence is flagged like a changed one and left exactly as written (`src/citations.mjs:276`).
 
@@ -35,8 +35,8 @@ Source: decided by the implementing agent (Claude) on 2026-12-20, after running 
 - [code] `src/citations.mjs:150`: a range whose ends are found but whose body differs counts as changed.
 - [code] `src/citations.mjs:115`: a line such as `}` identifies nothing by itself, so it is only followed through its neighbours.
 - [code] `src/citations.mjs:85`: `ctx relocate --since <commit|dir>` takes fingerprints from an older state of the code, for docs that were written and never synced.
-- [code] `src/playbooks.mjs:155`: revising a module doc starts by re-pointing that doc's moved citations, so hand corrections start from current numbers.
-- [code] `src/cli.mjs:245`: vouching for one doc rewrites no other doc.
+- [code] `src/playbooks.mjs:173`: revising a module doc starts by re-pointing that doc's moved citations, so hand corrections start from current numbers.
+- [code] `src/cli.mjs:254`: vouching for one doc rewrites no other doc.
 - [code] `test/citations.test.mjs:249`: the case from reason 5, as a test.
 - [code] `src/kb.mjs:69`: `anchors.json` is shared by every agent working in the repository, so writes to it are serialized.
 

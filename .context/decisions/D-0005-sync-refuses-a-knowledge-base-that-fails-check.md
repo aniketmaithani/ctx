@@ -15,7 +15,7 @@ recorded: 2026-12-20
 
 ## Decision
 
-`ctx sync` is the only operation that stamps docs as describing the current code, and it runs the check first: any error stops it (`src/sync.mjs:148`). Errors include a cited line past the end of its file (`src/check.mjs:143`), a bare file name that has to be written from the repository root (`src/check.mjs:156`), a hash that is not a commit in this repository (`src/check.mjs:206`), a credential-shaped string, and a brief past its hard limit (`src/check.mjs:14`). `--force` overrides.
+`ctx sync` is the only operation that stamps docs as describing the current code, and it runs the check first: any error stops it (`src/sync.mjs:154`). Errors include a cited line past the end of its file (`src/check.mjs:147`), a bare file name that has to be written from the repository root (`src/check.mjs:160`), a hash that is not a commit in this repository (`src/check.mjs:210`), a credential-shaped string, and a brief past its hard limit (`src/check.mjs:14`). `--force` overrides.
 
 ## Why
 
@@ -27,9 +27,9 @@ Source: decided by the implementing agent (Claude) while building v0.1 on 2026-1
 
 ## Evidence
 
-- [code] `src/sync.mjs:144`: the order of operations, with both gates.
+- [code] `src/sync.mjs:150`: the order of operations, with both gates.
 - [code] `src/check.mjs:43`: every rule.
-- [code] `src/check.mjs:200`: the commit check stands down where it cannot be trusted.
+- [code] `src/check.mjs:204`: the commit check stands down where it cannot be trusted.
 
 ## Alternatives
 

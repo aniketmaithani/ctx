@@ -29,15 +29,15 @@ Read `BRIEF.md` first, then open only what the task needs. Before changing code,
 | Unit | What it is | Governing decisions | Doc |
 |---|---|---|---|
 | `_root` | How ctx is launched, packaged and described - the entry script, package.json, the README and the agent skill template that ctx setup installs | D-0001, D-0002 | [modules/_root.md](modules/_root.md) |
-| `playbooks` | The nine playbooks and the shared ground-rules partial that ctx renders and prints for agents - the source of truth for how the project memory is built, verified and used | D-0002, D-0004, D-0008 | [modules/playbooks.md](modules/playbooks.md) |
-| `src` | The whole ctx CLI - file inventory and unit partition, signal mining, the knowledge-base model, citation fingerprints, check, sync, status, bridges, decision records, playbook rendering, the headless analyze driver and setup | D-0001, D-0002, D-0003, D-0004, D-0005, D-0006, D-0007, D-0008, D-0009, D-0010, D-0011 | [modules/src.md](modules/src.md) |
-| `templates` | The 13 markdown skeletons ctx copies into .context/ as stubs — brief, ten topical docs, module doc, decision record — each with per-section writing guidance | D-0003, D-0004 | [modules/templates.md](modules/templates.md) |
-| `test` | The ctx test suite — 105 node:test tests in seven files, a fixture git repository built in the temp directory, and a scripted stand-in for the coding agent that lets analyze run end to end | D-0001 | [modules/test.md](modules/test.md) |
+| `playbooks` | The ten playbooks and the shared ground-rules partial that ctx renders and prints for agents - the source of truth for how the project memory is built, verified and used | D-0002, D-0004, D-0008, D-0012 | [modules/playbooks.md](modules/playbooks.md) |
+| `src` | The whole ctx CLI - file inventory, unit partition and area grouping, signal mining, the knowledge-base model, citation fingerprints, check, sync, status, bridges, decision records, playbook rendering, the headless analyze driver with its cost estimate, and setup | D-0001, D-0002, D-0003, D-0004, D-0005, D-0006, D-0007, D-0008, D-0009, D-0010, D-0011, D-0012 | [modules/src.md](modules/src.md) |
+| `templates` | The 14 markdown skeletons ctx copies into .context/ as stubs — brief, ten topical docs, module doc, area doc, decision record — each with per-section writing guidance | D-0003, D-0004, D-0012 | [modules/templates.md](modules/templates.md) |
+| `test` | The ctx test suite — 110 node:test tests in seven files, a fixture git repository built in the temp directory, and a scripted stand-in for the coding agent that lets analyze run end to end | D-0001 | [modules/test.md](modules/test.md) |
 
 ## Decisions
 
-11 records: 11 binding (confirmed or accepted), 0 inferred. Full log with status and confidence: [decisions/README.md](decisions/README.md).
+12 records: 12 binding (confirmed or accepted), 0 inferred. Full log with status and confidence: [decisions/README.md](decisions/README.md).
 
 ## Open questions
 
-7 open, 10 answered — [open-questions.md](open-questions.md). Answering one usually upgrades an inferred decision to confirmed.
+8 open, 10 answered — [open-questions.md](open-questions.md). Answering one usually upgrades an inferred decision to confirmed.
