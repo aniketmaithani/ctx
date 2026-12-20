@@ -6,12 +6,13 @@ import { loadSignals, mineSignals, summarizeSignals, unitHistory } from './signa
 import { computeStatus, renderStatus } from './status.mjs';
 import { loadDocs, loadState, listDecisions, hasKb, docGlobs } from './kb.mjs';
 import { reconcileCitations } from './citations.mjs';
-import { runInit, scaffold, ensureUnitStub, assertProjectDir } from './init.mjs';
+import { runInit, scaffold, ensureUnitStub, ensureAreaStub, assertProjectDir } from './init.mjs';
 import { readText, exists, fmtNum, fmtTokens, mdTable, makeMatcher, fillTemplate, CtxError, TOOL_ROOT } from './util.mjs';
 
 export const PLAYBOOKS = {
   init: 'Build the whole knowledge base: map every unit, synthesize, reconstruct decisions, verify',
   map: 'Document one unit: ctx playbook map <unit>',
+  area: 'Summarize one area of a large repository from its module docs: ctx playbook area <area>',
   synthesize: 'Write the topical docs from the module docs',
   decisions: 'Reconstruct why the code is the way it is, as evidence-backed decision records',
   finalize: 'Verify the docs against the code, write the brief, sync',
@@ -105,6 +106,22 @@ function effortNote(unit) {
   return `About ${reads} tool calls and a doc of roughly ${lines} lines is the right scale for this unit. Reading every file once is the job; going far beyond that is not.`;
 }
 
+/** The extra phase of a large repository: area docs, between the module docs and the synthesis. Empty otherwise. */
+function areasPhase(scan, docs, ctx, concurrency) {
+  const areas = scan.areas || [];
+  if (!areas.length) return '';
+  const byRel = new Map(docs.map((d) => [d.rel, d]));
+  const todo = areas.filter((a) => { const d = byRel.get(a.doc); return !d || d.stub; }).length;
+  const rows = [['Area', 'Module docs', 'Doc', 'State'], ...areas.map((a) => { const d = byRel.get(a.doc); return ['`' + a.id + '`', String(a.docs.length), '`.context/' + a.doc + '`', !d || d.stub ? '**to write**' : 'written']; })];
+  return `### Phase 1b · Summarize each area — ${todo} of ${areas.length} still to write
+
+This repository has more module docs than one session can read, so they are grouped into areas, and the synthesis reads one area doc per area instead. Once every module doc in an area is written, run \`${ctx} playbook area <area>\` for it and follow it. Delegate them as in phase 1, at most ${concurrency} at a time.
+
+${mdTable(rows)}
+
+`;
+}
+
 function signalsFor(root, scan) {
   return loadSignals(root, scan) || mineSignals(root, scan.raw ? scan : runScan(root)); // mining needs a scan fresh from disk
 }
@@ -138,6 +155,7 @@ export function renderPlaybook(root, name, args = [], opts = {}) {
     return preface + render('init', {
       ctx, name: scan.name, root, scan_summary: summarizeScan(scan), units_table: unitsTable(scan, docs),
       units_todo: modules.filter((d) => d.stub).length, units_total: modules.length, concurrency: opts.concurrency || 3,
+      areas_phase: areasPhase(scan, docs, ctx, opts.concurrency || 3),
     });
   }
 
@@ -172,20 +190,56 @@ export function renderPlaybook(root, name, args = [], opts = {}) {
     });
   }
 
+  if (name === 'area') {
+    const areas = scan.areas || [];
+    if (!areas.length) throw new CtxError('this repository has no areas: its module docs are few enough for the synthesis to read directly — run `ctx playbook synthesize`');
+    if (!args[0]) throw new CtxError(`which area? ctx playbook area <area>. Areas: ${areas.map((a) => a.id).join(', ')}`);
+    const area = areas.find((a) => a.id === String(args[0]).replace(/^(\.context\/)?areas\//, '').replace(/\.md$/, ''));
+    if (!area) throw new CtxError(`no area "${args[0]}". Areas: ${areas.map((a) => a.id).join(', ')}`);
+    const isNew = ensureAreaStub(root, area);
+    const byRel = new Map(loadDocs(root).map((d) => [d.rel, d]));
+    const existing = byRel.get(area.doc);
+    const unwritten = area.docs.filter((rel) => { const d = byRel.get(rel); return !d || d.stub; });
+    const list = area.docs.map((rel) => { const d = byRel.get(rel); return `- \`.context/${rel}\` — ${!d || d.stub ? '**not written yet**' : d.fm.summary || d.fm.title || ''}`; }).join('\n')
+      + (unwritten.length ? `\n\n**${unwritten.length} of these are not written yet.** Map them first (\`${ctx} playbook map <unit>\`); what you say about their code without them is a guess.` : '');
+    return render('area', {
+      ctx, name: scan.name, area_id: area.id, doc_path: area.doc, covers: area.covers.map((g) => '`' + g + '`').join(', '),
+      module_count: area.docs.length, module_docs: list,
+      doc_state: isNew || (existing && existing.stub)
+        ? 'It exists as a stub: fill in its sections, then delete the stub marker.'
+        : 'It is **already written**: you are revising it. Re-read the module docs, keep what is still true, correct what is not, and add what is missing.',
+      effort_lines: area.docs.length <= 8 ? '80–140' : '120–220',
+    });
+  }
+
   const docs = loadDocs(root);
   if (name === 'synthesize') {
+    const areas = scan.areas || [];
     const modules = docs.filter((d) => d.type === 'module');
-    const written = modules.filter((d) => !d.stub);
-    const stubs = modules.filter((d) => d.stub);
-    let list = written.map((d) => `- \`.context/${d.rel}\` — ${d.fm.summary || d.fm.title || ''}`).join('\n') || '- _none written yet_';
-    if (stubs.length) list += `\n\n**${stubs.length} module doc(s) are still unwritten** (${stubs.slice(0, 8).map((d) => '`' + (d.fm.unit || d.rel) + '`').join(', ')}${stubs.length > 8 ? ', …' : ''}). Map them first with \`${ctx} playbook map <unit>\`; anything you synthesize without them is a guess about that code.`;
-    return render('synthesize', { ctx, name: scan.name, module_docs: list, scan_summary: summarizeScan(scan) });
+    const listOf = (list) => list.filter((d) => !d.stub).map((d) => `- \`.context/${d.rel}\` — ${d.fm.summary || d.fm.title || ''}`).join('\n') || '- _none written yet_';
+    const unwrittenNote = (list, what, how) => {
+      const stubs = list.filter((d) => d.stub);
+      return stubs.length ? `\n\n**${stubs.length} ${what} still unwritten** (${stubs.slice(0, 8).map((d) => '`' + (d.fm.unit || d.fm.area || d.rel) + '`').join(', ')}${stubs.length > 8 ? ', …' : ''}). ${how}; anything you synthesize without them is a guess about that code.` : '';
+    };
+    let inputs;
+    if (areas.length) {
+      const areaDocs = docs.filter((d) => d.type === 'area');
+      inputs = `**Area docs** — read all of them first. There are ${modules.length} module docs, too many to read in one session, so each area doc summarizes the module docs of one part of the repository, with their citations:\n\n${listOf(areaDocs)}`
+        + unwrittenNote(areaDocs, 'area doc(s) are', `Write them first with \`${ctx} playbook area <area>\``)
+        + `\n\n**Module docs** — open one when a claim needs more than its area doc says. \`.context/INDEX.md\` lists all ${modules.length} with a one-line summary each.`;
+    } else {
+      inputs = `**Module docs** — read all of them first:\n\n${listOf(modules)}` + unwrittenNote(modules, 'module doc(s) are', `Map them first with \`${ctx} playbook map <unit>\``);
+    }
+    return render('synthesize', { ctx, name: scan.name, doc_inputs: inputs, part_docs: areas.length ? 'area docs' : 'module docs', scan_summary: summarizeScan(scan) });
   }
   if (name === 'decisions') {
     const adr = scan.adrs && scan.adrs.length
       ? `- **Decision records already in the repository**: ${scan.adrs.slice(0, 12).map((p) => '`' + p + '`').join(', ')}${scan.adrs.length > 12 ? ', …' : ''}. Import each as its own record with \`--status accepted\`, cite the source document, and do not re-litigate it.\n`
       : '';
-    return render('decisions', { ctx, name: scan.name, adr_note: adr, signals_summary: summarizeSignals(signalsFor(root, scan)) });
+    const clues = (scan.areas || []).length
+      ? '- The **"Decision clues"** and **"Open questions"** sections of every area doc in `.context/areas/`. Each carries up those of the module docs in its area; open a module doc when you need the detail behind a clue.'
+      : '- The **"Decision clues"** and **"Open questions"** sections of every module doc in `.context/modules/`.';
+    return render('decisions', { ctx, name: scan.name, adr_note: adr, clue_sources: clues, signals_summary: summarizeSignals(signalsFor(root, scan)) });
   }
   if (name === 'finalize') {
     const status = computeStatus(root);

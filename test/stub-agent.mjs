@@ -18,7 +18,7 @@ function finish(rel, summary, edit = (t) => t) {
 }
 
 const title = (/^# ctx playbook · (\w+)/m.exec(prompt) || [])[1] || 'unknown';
-const unit = (/document unit `([^`]+)`/.exec(prompt) || [])[1] || '';
+const unit = (/document unit `([^`]+)`|summarize area `([^`]+)`/.exec(prompt) || []).slice(1).find(Boolean) || '';
 fs.mkdirSync(kb('.cache'), { recursive: true });
 fs.appendFileSync(kb('.cache', 'stub-calls.log'), JSON.stringify({ playbook: title, unit, headless: prompt.startsWith('You are running non-interactively'), ctx: process.env.CTX_CMD }) + '\n');
 
@@ -30,6 +30,10 @@ if (title === 'map') {
   const doc = (/Write the module doc at `\.context\/([^`]+)`/.exec(prompt) || [])[1];
   finish(doc, `Stub summary of ${unit}`);
   if (process.env.STUB_TOUCH_SOURCE === unit) fs.appendFileSync(path.join(root, 'package.json'), '\n');
+} else if (title === 'area') {
+  const doc = (/Write the area doc at `\.context\/([^`]+)`/.exec(prompt) || [])[1];
+  const area = (/summarize area `([^`]+)`/.exec(prompt) || [])[1] || '';
+  finish(doc, `Stub summary of area ${area}`);
 } else if (title === 'synthesize') {
   for (const f of ['overview.md', 'architecture.md', 'features.md', 'conventions.md', 'operations.md', 'harness.md', 'glossary.md', 'risks.md']) finish(f, `Stub ${f}`);
 } else if (title === 'decisions') {

@@ -26,7 +26,7 @@ For every unit whose doc is not written, run `{{ctx}} playbook map <unit>` and f
 - **Otherwise** do them one at a time, smallest first. Once a unit's doc is on disk, let go of its file contents.
 - `{{ctx}} status` shows what is still unwritten at any point.
 
-### Phase 2 · Synthesize the topical docs
+{{areas_phase}}### Phase 2 · Synthesize the topical docs
 
 `{{ctx}} playbook synthesize`
 

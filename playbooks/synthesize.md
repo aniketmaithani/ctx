@@ -1,14 +1,12 @@
 # ctx playbook · synthesize — write the topical docs for `{{name}}`
 
-The module docs describe the parts. Now describe the whole.
+The {{part_docs}} describe the parts. Now describe the whole.
 
 {{> rules}}
 
 ## Inputs
 
-**Module docs** — read all of them first:
-
-{{module_docs}}
+{{doc_inputs}}
 
 **The scan**:
 
@@ -16,7 +14,7 @@ The module docs describe the parts. Now describe the whole.
 
 **The repository's own documentation, manifests, CI and deploy configuration** (listed in the scan). Existing docs are evidence, not truth: where they disagree with the code, the code wins — and the disagreement itself belongs in `risks.md`.
 
-**The source**, whenever a module doc is not enough to state something with certainty. Open the file; do not extrapolate.
+**The source**, whenever the docs are not enough to state something with certainty. Open the file; do not extrapolate.
 
 ## Before writing
 
@@ -39,6 +37,6 @@ Leave `BRIEF.md` and the decision records for the later phases. Add whatever you
 
 ## Quality bar
 
-- A claim in a topical doc is either cited directly or traceable to a module doc that cites it.
+- A claim in a topical doc is either cited directly or traceable to a module or area doc that cites it.
 - The docs agree with each other: a component has the same name everywhere; a flow in `architecture.md` matches the feature in `features.md`.
 - Nothing is padded. A short, exact doc beats a long, generic one. If a section has nothing real to say about this repository, delete it.

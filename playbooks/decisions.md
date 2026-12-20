@@ -8,7 +8,7 @@ A wrong "why" stated confidently is worse than no "why": someone will build on i
 
 ## Inputs
 
-- The **"Decision clues"** and **"Open questions"** sections of every module doc in `.context/modules/`.
+{{clue_sources}}
 - The **mined signals** summarized below (full data in `.context/.cache/signals.json`).
 - `architecture.md` and `conventions.md`, for the settled picture of how things are.
 - **Git itself.** The summary below is a starting point; interrogate the history directly.
@@ -25,7 +25,7 @@ A decision is a place where a reasonable team could have done otherwise. Walk th
 
 language, runtime and versions · framework · architectural style and module boundaries · data storage, schema design, migrations · API style and contracts · authentication and authorization · state management · background work, queues, scheduling · caching · error handling and resilience · configuration and secrets · testing strategy · build, packaging, deployment, infrastructure · observability · third-party services · dependency choices that stand out (unusual, duplicated, pinned, forked, patched) · performance trade-offs · security posture · compatibility and legacy layers · conventions that deviate from the ecosystem's defaults · things conspicuously absent (no tests, no types, no migrations, no CI).
 
-Add every clue from the module docs and every anomaly from the signals.
+Add every clue from those sections and every anomaly from the signals.
 
 ### 2 · Keep the ones that matter
 
