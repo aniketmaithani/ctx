@@ -130,7 +130,8 @@ Nothing has been analysed yet; no agent has run.
   (`--agent claude` by default, `--agent codex`, or `--agent-cmd "<anything that reads a prompt on stdin>"`).
   It shows the plan and asks before starting; `--dry-run` shows the plan and writes nothing. If it is interrupted,
   run it again: finished work is skipped. Mapping is most of the reading and the least demanding part, so
-  `--map-model <a smaller model>` runs just that phase more cheaply.
+  `--map-model <a smaller model>` runs just that phase more cheaply. On a large repository, `--dry-run` also tells
+  you what the run will take before you commit to it.
 
 **3. Read the result, and correct it.** Start with `.context/BRIEF.md` and `.context/decisions/README.md`. Answer what
 you can in `open-questions.md`; confirm or reject inferred decisions. Each correction makes every later session better.
@@ -176,8 +177,8 @@ ctx setup                     install the skill and the launcher          [--uni
 ctx init                      scan + scaffold .context/                   [--local] [--no-bridge] [--unit-tokens n]
 ctx analyze                   headless end-to-end run                     [--agent] [--model] [--map-model]
                                                                           [--dry-run] [--yes] …
-ctx playbook <name> [args]    print instructions for an agent: init, map <unit>, synthesize, decisions, finalize,
-                              refresh, feature "<task>", why "<question>", record "<decision>"
+ctx playbook <name> [args]    print instructions for an agent: init, map <unit>, area <area>, synthesize,
+                              decisions, finalize, refresh, feature "<task>", why "<question>", record "<decision>"
 ctx status                    fresh / stale / unwritten / undocumented    [--json] [--hook]
 ctx about <path>…             module docs and decisions governing those paths
 ctx decision list | new "<title>" | confirm <id> | reject <id> | set <id> <status>
@@ -200,9 +201,15 @@ the repository in front of them. "Run `ctx playbook X` and follow it" is the who
 with any agent that can run a shell command, and why there is no API key, server or database: the knowledge base is
 markdown in your repository, reviewed and versioned like code.
 
-Large repositories are partitioned into units sized to be read in one sitting (default about 40,000 tokens, see
-`unit_tokens` in `.context/config.json`). A `.contextignore` file excludes paths from analysis, with gitignore-style
-patterns: `*`, `**`, `?`, a trailing `/`, a leading `/` to anchor at the root, `!` to re-include.
+Repositories are partitioned into units sized to be read in one sitting (default about 40,000 tokens, see
+`unit_tokens` in `.context/config.json`); small sibling directories share a unit. A `.contextignore` file excludes
+paths from analysis, with gitignore-style patterns: `*`, `**`, `?`, a trailing `/`, a leading `/` to anchor at the
+root, `!` to re-include.
+
+Past 30 units there are too many module docs for one session to read, so they are grouped into **areas** by path, at
+most 25 module docs each (`areas.after` and `areas.size` in `config.json`). An extra step writes one area doc per
+area, carrying up its modules' decision clues and open questions, and the synthesis and the decisions step read the
+area docs instead of every module doc.
 
 ## What it costs
 
@@ -212,8 +219,11 @@ patterns: `*`, `**`, `?`, a trailing `/`, a leading `/` to anchor at the root, `
 API list prices. The output is in [`examples/express/`](examples/express/), unedited.
 
 Cost grows with the size of the code: mapping reads every file once, and the later steps read the docs. `ctx init`
-prints the size before anything runs, `ctx analyze --dry-run` prints the plan, and `--budget <usd>` caps each session.
-Keeping the memory current afterwards is cheaper: a refresh re-reads only the docs whose code changed.
+prints the size before anything runs. `ctx analyze --dry-run --model <m> --map-model <m>` prints the plan with an
+estimate of the time and, for Claude models it knows, the cost, scaled from the Express run and given as a range
+(half to twice the figure). For Django (5,600 files, ~8.9M tokens) it estimates about 4.4 hours and $39–$155 with
+Sonnet and Haiku; leaving out `tests/` and `docs/` brings that to about 2 hours and $18–$71. `--budget <usd>` caps
+each session. Keeping the memory current afterwards is cheaper: a refresh re-reads only the docs whose code changed.
 
 ## Limits
 
@@ -222,8 +232,9 @@ Keeping the memory current afterwards is cheaper: a refresh re-reads only the do
   loads it through `CLAUDE.local.md`, other agents have to be pointed at `.context/BRIEF.md` by hand.
 - `ctx setup` records where this folder is. If you move it, run `node bin/ctx.mjs setup` again from the new place.
 - A cited file that is renamed shows up as "file not found" in `ctx check`; renames are not followed.
-- An agent's first pass reads the whole repository. On Express that was about $3 (see [What it costs](#what-it-costs));
-  nothing larger has been measured.
+- An agent's first pass reads the whole repository. On Express that was about $3 (see [What it costs](#what-it-costs)).
+  Nothing larger has been run end to end: the area step that makes large repositories possible has been tested with
+  a stub agent only, and the estimates for them are extrapolations.
 
 ## Development
 
