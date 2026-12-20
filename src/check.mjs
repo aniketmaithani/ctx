@@ -91,6 +91,10 @@ export function runCheck(root) {
       else if (!analyzable.some((f) => makeMatcher(globs)(f.path))) warn(d.rel, 1, `\`covers\` matches no files (${globs.join(', ')}) — was the code moved or deleted?`);
       if (!d.stub && !COVERAGE.includes(d.fm.coverage)) warn(d.rel, 1, `\`coverage\` should say how much of the unit was read: ${COVERAGE.join(' | ')} (found ${JSON.stringify(d.fm.coverage)})`);
     }
+    if (d.type === 'area') {
+      if (!globs.length) err(d.rel, 1, '`covers` is empty — an area doc must say which paths its modules describe');
+      else if (!analyzable.some((f) => makeMatcher(globs)(f.path))) warn(d.rel, 1, `\`covers\` matches no files (${globs.join(', ')}) — was the code moved or deleted?`);
+    }
 
     let citations = 0;
     if (d.type === 'decision') {

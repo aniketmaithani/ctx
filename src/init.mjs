@@ -31,6 +31,24 @@ export function unitTitle(unit) {
   return unit.id;
 }
 
+export function areaTitle(area) {
+  const m = /^(?:(.*)\/)?_rest(?:-(\d+))?$/.exec(area.id);
+  if (!m) return `${area.id} (area)`;
+  return `${m[1] || 'Top level'}: remaining parts${m[2] ? `, ${Number(m[2])}` : ''} (area)`;
+}
+
+/** Create the stub of an area doc unless one is already there. Returns true when it wrote one. */
+export function ensureAreaStub(root, area) {
+  const abs = kbPath(root, area.doc);
+  if (exists(abs)) return false;
+  const title = areaTitle(area);
+  writeText(abs, fill('area.md', {
+    title, title_fm: formatFmValue(title), area_fm: formatFmValue(area.id), covers: formatFmValue(area.covers),
+    modules: area.docs.map((d) => `- \`.context/${d}\``).join('\n'),
+  }));
+  return true;
+}
+
 /** Create the module stub for a unit unless a doc is already there. Returns true when it wrote one. */
 export function ensureUnitStub(root, unit) {
   const abs = kbPath(root, unit.doc);
@@ -44,7 +62,8 @@ export function ensureUnitStub(root, unit) {
 
 /**
  * Create whatever the knowledge base is missing: topical stubs, a module stub for every unit that no existing
- * module doc already covers, the decisions folder, and the generated indexes. Returns the paths it created.
+ * module doc already covers, an area stub for every area, the decisions folder, and the generated indexes.
+ * Returns the paths it created.
  */
 export function scaffold(root, scan) {
   const created = [];
@@ -64,6 +83,7 @@ export function scaffold(root, scan) {
     if (covered.length && unit.files.every((p) => covered.some((m) => m(p)))) continue;
     if (ensureUnitStub(root, unit)) created.push(unit.doc);
   }
+  for (const area of scan.areas || []) if (ensureAreaStub(root, area)) created.push(area.doc);
   fs.mkdirSync(kbPath(root, 'decisions'), { recursive: true });
   writeIndexes(root);
   return created;

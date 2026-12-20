@@ -36,6 +36,12 @@ function renderIndex(root, docs, analyzable) {
     lines.push('## More', '', mdTable([['Doc', 'Answers'], ...extra.map((d) => [`[${d.rel}](${d.rel})`, label(d)])]), '');
   }
 
+  const areaDocs = docs.filter((d) => d.type === 'area');
+  if (areaDocs.length) {
+    lines.push('## Areas', '', 'Each area doc summarizes the module docs of one part of the repository. Start there; open a module doc for detail.', '');
+    lines.push(mdTable([['Area', 'What it is', 'Doc'], ...areaDocs.map((a) => ['`' + (a.fm.area || a.rel.replace(/^areas\//, '').replace(/\.md$/, '')) + '`', label(a), `[${a.rel}](${a.rel})`])]), '');
+  }
+
   const modules = docs.filter((d) => d.type === 'module');
   if (modules.length) {
     lines.push('## Modules', '');

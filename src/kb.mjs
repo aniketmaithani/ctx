@@ -90,6 +90,7 @@ export function docType(rel) {
   if (rel === 'INDEX.md' || rel === 'decisions/README.md') return 'generated';
   if (rel === 'BRIEF.md') return 'brief';
   if (rel.startsWith('modules/')) return 'module';
+  if (rel.startsWith('areas/')) return 'area';
   if (/^decisions\/D-\d+/.test(rel)) return 'decision';
   return 'topic';
 }
@@ -139,7 +140,7 @@ export const LOG_DOCS = new Set(['journal.md', 'open-questions.md']);
 export function docScope(doc, analyzable) {
   const own = digestFor(docGlobs(doc), analyzable);
   if (own) return { ...own, whole: false };
-  if (LOG_DOCS.has(doc.rel) || doc.type === 'decision' || doc.type === 'module') return null;
+  if (LOG_DOCS.has(doc.rel) || doc.type === 'decision' || doc.type === 'module' || doc.type === 'area') return null;
   return { ...digestFor(['**'], analyzable), whole: true };
 }
 
